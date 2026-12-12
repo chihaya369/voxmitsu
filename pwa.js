@@ -7,8 +7,8 @@ const appleMobile = /iPhone|iPod|iPad/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 function updateInstallUI() {
-  if ($('installLabel')) {
-    $('installLabel').textContent = standalone() ? 'アプリの情報' : 'ホーム画面に追加';
+  for (const label of document.querySelectorAll('#installLabel, .installLabel')) {
+    label.textContent = standalone() ? 'アプリの情報' : 'ホーム画面に追加';
   }
   if ($('offlineState')) {
     $('offlineState').textContent = offlineReady
@@ -33,6 +33,37 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     .then(() => { offlineReady = true; updateInstallUI(); })
     .catch(() => { offlineReady = false; updateInstallUI(); });
 }
+let textScale = '100';
+try {
+  const saved = localStorage.getItem('voxmitsu.textScale');
+  if (['125','150','200'].includes(saved)) textScale = saved;
+} catch { /* Browser storage may be disabled. */ }
+function applyScale() {
+  document.documentElement.style.fontSize = textScale + '%';
+  adaptToText();
+  schedule();
+}
+function textControl() {
+  const label = document.createElement('label');
+  label.className = 'textSize';
+  label.textContent = '文字サイズ';
+  const select = document.createElement('select');
+  for (const value of ['100','125','150','200']) {
+    select.add(new Option(value === '100' ? '端末の設定' : value + '%', value));
+  }
+  select.value = textScale;
+  select.onchange = () => {
+    textScale = select.value;
+    applyScale();
+    try {
+      if (textScale === '100') localStorage.removeItem('voxmitsu.textScale');
+      else localStorage.setItem('voxmitsu.textScale', textScale);
+    } catch { /* The chosen scale still applies to this page. */ }
+    select.scrollIntoView({block:'nearest'});
+  };
+  label.appendChild(select);
+  $('box').firstElementChild.after(label);
+}
 function installGuide() {
   const ios = '<h3>iPhone・iPad</h3><p>Safari の「共有」から「ホーム画面に追加」を選びます。「Webアプリとして開く」が表示されたらオンにして「追加」をタップします。</p>';
   const android = '<h3>Android</h3><p>Chrome のメニューから「ホーム画面に追加」を選び、「インストール」または「ショートカットを作成」を選びます。</p>';
@@ -43,6 +74,7 @@ function installGuide() {
     '<h3>PCやその他のブラウザ</h3><p>アドレスバーやメニューのインストールを選びます。項目がない場合はブックマークから使えます。アプリ内ブラウザでは標準ブラウザで開き直してください。</p>') +
     '<div class="info" id="offlineState"></div><p>入力画像と立体の処理はこの端末内で行います。編集データは自動保存されません。</p>' +
     '<a class="codeLink" href="' + repository + '" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a>');
+  textControl();
   updateInstallUI();
   $('installNow').onclick = async () => {
     const prompt = installRequest;
@@ -56,12 +88,13 @@ function installGuide() {
 function appMenu() {
   modal('VoxMitsu Studio',
     '<nav class="menuList">' +
-    '<button id="installMenu">'+icon('install')+'<span id="installLabel">ホーム画面に追加</span></button>' +
+    '<button id="installMenu">'+icon('install')+'<span class="installLabel">ホーム画面に追加</span></button>' +
     '<button id="menuOpen">'+icon('folder')+'プロジェクトを開く</button>' +
     '<button id="menuSave">'+icon('save')+'プロジェクトを保存</button>' +
     '<button id="menuShot">'+icon('camera')+'画像を保存・共有</button>' +
     '<button id="menuHelp">'+icon('help')+'使い方</button>' +
     '<a class="codeLink" href="'+repository+'" target="_blank" rel="noopener noreferrer">'+icon('code')+'ソースコードを開く</a></nav>');
+  textControl();
   $('menuOpen').onclick = () => { $('box').close(); $('project').click(); };
   $('menuSave').onclick = () => { $('box').close(); saveProject(); };
   $('menuShot').onclick = () => { $('box').close(); captureImage(); };
@@ -81,7 +114,7 @@ function adaptToText() {
     parseFloat(getComputedStyle(document.documentElement).fontSize) > 18;
   document.documentElement.classList.toggle('largeType', large);
 }
-adaptToText();
+applyScale();
 if (window.ResizeObserver) new ResizeObserver(adaptToText).observe(gauge);
 window.addEventListener('resize', adaptToText);
 $('scene').tabIndex = 0;

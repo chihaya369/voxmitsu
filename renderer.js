@@ -20,11 +20,11 @@ function viewScale(w,h){
  let extent=Math.max(Math.abs(Math.cos(yaw))+Math.abs(Math.sin(yaw)),Math.abs(Math.cos(pitch))+Math.abs(Math.sin(pitch))*(Math.abs(Math.cos(yaw))+Math.abs(Math.sin(yaw))));
  return Math.max(1,(stacked?Math.min(w-26,h-12):Math.min(w-52,h-104)))*Math.min(.875,1.06/extent)*zoom/model.max
 }
-function fallback(){
- if(!model||!scene.clientWidth)return;
+function draw(){
+ if(!model||!scene.clientWidth||!scene.clientHeight)return;
  if(sky.width!==sky.clientWidth*2||sky.height!==sky.clientHeight*2)paintSky();
  if(engine&&model.blocks){gpu.hidden=false;scene.style.opacity=0;engine.draw();return}
- gpu.hidden=true;scene.style.opacity=1;fallback();
+ gpu.hidden=true;scene.style.opacity=1;renderCanvas();
  if(burst>0&&model.blocks){
  let w=scene.width,h=scene.height;ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,'+(1-burst)+')';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=burst;let scale=viewScale(scene.clientWidth,scene.clientHeight)*w/scene.clientWidth;
@@ -60,13 +60,13 @@ function startGL(){
  flat out float sparkle;
  const ivec4 corners[6]=ivec4[6](ivec4(1,3,7,5),ivec4(0,4,6,2),ivec4(2,6,7,3),ivec4(0,1,5,4),ivec4(4,5,7,6),ivec4(0,2,3,1));
  const int order[6]=int[6](0,1,2,0,2,3);
- float noise(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+ float hashPoint(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
  void main(){
  int i=order[gl_VertexID],c=corners[int(base.w)][i];
  vec3 corner=vec3(c&1,(c>>1)&1,c>>2);corner.y+=depths[i];
  uv=vec2(i==1||i==2?1.:0.,i>=2?1.:0.);
  vec3 p=base.xyz+.5-size*.5+(corner-.5)*(1.-spread*.58);
- float r=noise(base.xyz+3.),s=noise(base.zxy+8.),t=noise(base.yzx+2.);
+ float r=hashPoint(base.xyz+3.),s=hashPoint(base.zxy+8.),t=hashPoint(base.yzx+2.);
  sparkle=s;
  float th=spread*(2.+3.*t),b=sin(th),a=cos(th);
  p.xy=mat2(a,b,-b,a)*p.xy;
@@ -137,7 +137,7 @@ async function captureImage(){
 }
 
 let scene=$('scene'),ctx=scene.getContext("2d"),bitmap,depth;
-function draw(){
+function renderCanvas(){
  if(!model)return;
  let w=scene.clientWidth,h=scene.clientHeight;if(!w||!h)return;
  let ratio=dragging||spin?Math.min(1,700/Math.min(w,h)):Math.min(2,Math.max(1.35,devicePixelRatio));

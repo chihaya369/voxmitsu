@@ -95,8 +95,8 @@ main {grid-template-rows:auto auto;overflow:visible}
 .stage .tools .row button {height:44px;width:44px;min-height:44px}
 .stage .tools .row {margin-left:auto}
 .stage .rail,.stage .foot {display:none}
-.stage #scene,.stage #gpu {grid-row:2;grid-column:1;position:absolute;inset:0;width:100%;height:100%}
-.stage #sky {inset:0;grid-row:1/4;grid-column:1}
+.stage #scene,.stage #gpu {grid-row:2/3;grid-column:1/2;position:absolute;inset:0;width:100%;height:100%}
+.stage #sky {inset:0;grid-row:1/4;grid-column:1/2}
 .bottom {display:block;padding:.55rem max(.7rem,env(safe-area-inset-right)) .75rem max(.7rem,env(safe-area-inset-left))}
 .bottom .between {display:flex;gap:.15rem .5rem}
 .bottom .row {gap:.15rem}
@@ -144,7 +144,7 @@ aside section:not(.shown),aside hr {display:none}
   .largeType main {position:sticky;top:0;grid-template-rows:auto auto}
   .largeType .stage {height:auto;display:grid;grid-template-rows:auto minmax(18rem,55vh) auto}
   .largeType .tools,.largeType #looks {position:static;transform:none;margin:.5rem auto;justify-content:center;flex-wrap:wrap}
-  .largeType .stage #scene,.largeType .stage #gpu,.largeType .stage #sky {grid-row:2;grid-column:1;position:absolute;inset:0;width:100%;height:100%}
+  .largeType .stage #scene,.largeType .stage #gpu,.largeType .stage #sky {grid-row:2/3;grid-column:1/2;position:absolute;inset:0;width:100%;height:100%}
   .largeType #looks {grid-row:3}
   .largeType .stage .rail,.largeType .foot,.largeType .tag,.largeType .opt,.largeType .stage .tools button span{display:none}
   .largeType .source svg {display:none}
@@ -175,7 +175,7 @@ aside section:not(.shown),aside hr {display:none}
 @media(max-width:50em) and (orientation:landscape){.stage {grid-template-rows:auto clamp(14rem,55vh,28rem) auto} #panes {display:flex}}
 @media(max-width:50em){.stage .tools .row button span{display:none}.bottom .between .row{display:flex}#looks button{line-height:1.4}header .brand b{letter-spacing:-.04em}.stage #views,.stage #looks{white-space:normal}}
 @media(max-width:40em){.sources .source small{white-space:normal;overflow-wrap:anywhere}}
-@media(max-width:21em){.actions #shoot{display:none}.stage #views{width:100%}.stage .tools .row{margin:auto}.stage #views button{padding-inline:.28em}}
+@media(max-width:21em){.actions #shoot{display:none}.stage #views button{padding-inline:.28em}}
 @media(min-width:50.001em) and (max-height:530px){.main{min-height:42rem}main{grid-template-rows:minmax(350px,1fr) auto}.bottom>.between{display:flex}}
 @media(min-width:50.001em) and (max-width:56em){.stage .rail{display:none}}
 .largeType .stage #views,.largeType .stage #looks{white-space:normal}
@@ -197,3 +197,51 @@ aside section:not(.shown),aside hr {display:none}
 .stage {isolation:isolate}
 #scene {user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #scene:focus:not(:focus-visible){outline:none}
+
+/* The preview has its own grid track, separate from the controls. */
+#stage #sky {grid-row:1/4;grid-column:1/2}
+#stage #views button,#stage #looks button {flex:1 0 auto;white-space:nowrap;line-height:1.35}
+#stage #views {width:max-content;max-width:100%}
+#stage #looks {max-width:calc(100% - 16px)}
+.textSize {display:flex;gap:.5rem;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:.55rem 0}
+.textSize select {width:auto;max-width:100%;padding:.45rem .65rem}
+@media(max-width:50em){
+  #stage #views button {min-width:2.45rem;padding-inline:.48em}
+  #stage #looks button {min-width:3.9rem;padding-inline:1em}
+  .stage .tools .row {margin-left:auto}
+  .stage .tools .row button {padding:4px}
+  .result span {text-align:center}
+}
+@media(max-width:22em){
+  #stage #views button {min-width:2.38rem;padding-inline:.33em}
+  .stage .tools {margin-inline:6px}
+}
+.largeType #stage {grid-template-columns:minmax(0,1fr)}
+.largeType #stage #views {width:100%}
+.largeType #stage #views button {flex:1 0 40%;min-width:0;white-space:normal}
+.largeType #stage #looks button {min-width:0;flex:1 0 auto;white-space:normal;padding-inline:.55em}
+.largeType .row:not(.brand),.largeType .status {flex-wrap:wrap;min-width:0}
+.largeType .actions {max-width:100%}
+.largeType .menuList button,.largeType .menuList .codeLink {padding:.5rem;gap:.4rem}
+.largeType .menuList svg {flex-shrink:0}
+.largeType #panes button {flex:1 0 auto;padding-inline:.32em}
+.largeType .stage .tools .row {margin-inline:auto}
+.largeType #stage .tools {grid-area:1/1/2/2}
+.largeType .stage #looks {grid-area:3/1/4/2}
+.largeType .source small {white-space:normal}
+.largeType .source,.largeType .result,.largeType .field {min-width:0;overflow-wrap:anywhere}
+.largeType aside .between,.largeType dialog .between {gap:.3rem}
+.largeType #box .end button {height:auto}
+.largeType .bottom .row {max-width:100%}
+.largeType #box {padding:min(4vw,20px)}
+.largeType .square {flex-shrink:0}
+@media(min-width:50.001em){
+  .largeType .stage .tools {width:calc(100% - 16px)}
+  .largeType #stage #views button {flex-basis:auto}
+  .largeType .stage .tools .row button {padding:.35rem;height:auto}
+  .largeType .brand {max-width:100%}
+  .largeType .main {min-height:0}
+  .largeType main {position:relative}
+  .largeType aside {overflow:visible}
+  .largeType .source {flex-wrap:wrap}
+}
