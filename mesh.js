@@ -54,7 +54,7 @@ function fbx(m){
  let {verts:v,indices:q,colors:c}=m;
  let vertices=Float64Array.from(v,(x,i)=>(x-(i%3==2?0:(m.dim?m.dim[i%3]*m.step:model.dim[i%3]*size/model.max)/2))/10),polys=Int32Array.from(q,(x,i)=>i%4==3?-x-1:x);
  let colors=new Float64Array(q.length*4),normals=new Float64Array(q.length*3);
- for(let i=0;i<q.length;i++){let d=m.dirs?m.dirs[i>>2]:model.faces[i>>2][3],rgb=c[i>>2];if(m.faceNormals){let s=(i>>2)*3;for(let a=0;a<3;a++)normals[i*3+a]=m.faceNormals[s+a]}else if(carving()){let k=i&~3;normals.set(normal(v,q[k],q[k+1],q[k+3]),3*i)}else normals[3*i+(d>>1)]=d%2?-1:1;
+ for(let i=0;i<q.length;i++){let d=m.dirs?m.dirs[i>>2]:model.faces[i>>2][3],rgb=c[i>>2];if(m.smooth&&(m.smooth[3*q[i]]||m.smooth[3*q[i]+1]||m.smooth[3*q[i]+2])){for(let a=0;a<3;a++)normals[i*3+a]=m.smooth[3*q[i]+a]}else if(m.faceNormals){let s=(i>>2)*3;for(let a=0;a<3;a++)normals[i*3+a]=m.faceNormals[s+a]}else if(carving()){let k=i&~3;normals.set(normal(v,q[k],q[k+1],q[k+3]),3*i)}else normals[3*i+(d>>1)]=d%2?-1:1;
  colors[i*4]=(rgb>>16)/255;colors[i*4+1]=(rgb>>8&255)/255;colors[i*4+2]=(rgb&255)/255;colors[i*4+3]=1}
  const N=(name,args=[],kids=[])=>({name,args,kids}),F=(k,x)=>N(k,[x]),prop=(k,v)=>N("P",[k,"int","Integer","",v]);
  let tree=[N("FBXHeaderExtension",[],[F("FBXHeaderVersion",1003),F("FBXVersion",7400),F("Creator","VoxMitsu")]),

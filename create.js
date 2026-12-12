@@ -5,7 +5,7 @@ const creator=(()=>{
   const mayReplace=()=>!hasWork||confirm(VoxLang.t("編集中の立体を置き換えますか？ 未保存の変更は失われます。"));
   function enter(){
     if(!$('showcase').hidden)$('showGo').click();
-    slots.forEach(s=>s.clear());hasWork=true;
+    Works.flush();slots.forEach(s=>s.clear());hasWork=true;
     document.body.classList.remove("creating");
     window.scrollTo(0,0);
     document.querySelector('aside').scrollTop=0;
@@ -131,7 +131,7 @@ const creator=(()=>{
     const first=slots.find(s=>s.source)?.source;
     if(!demo&&(!first||$('makeModel').disabled)||!mayReplace())return;
     const inputs=art||(demo?defaults():slots.map(s=>({...s.source||first})));
-    enter();src=inputs;size=120;n=art?48:64;
+    enter();Works.begin();src=inputs;size=120;n=art?48:64;
     restoreOptions({});$('feet').checked=false;$('join').checked=true;$('tune').checked=!art;
     sync();
     if(!demo)view(0,true);
@@ -142,7 +142,7 @@ const creator=(()=>{
     names.forEach((_,i)=>slots.push(make(i)));
     $('makeModel').onclick=()=>start(false);
     $('seeDemo').onclick=()=>start(true);
-    $('openWork').onclick=()=>$('project').click();
+    $('openWork').onclick=()=>Works.open();
     $('backWork').onclick=()=>{
       document.body.classList.remove('creating');
       window.scrollTo(0,0);

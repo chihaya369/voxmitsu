@@ -76,9 +76,10 @@ const printLab=(()=>{
   }
   function toggle(){
     if(!plan||busy)return;
-    enabled=!enabled;setLook(0);showPhysical(enabled);summary();
+    enabled=!enabled;Works.dirty();setLook(0);showPhysical(enabled);summary();
   }
   async function compute(){
+    Works.dirty();
     cancel();
     const id=serial;
     if(plan)showPhysical(false);
@@ -134,7 +135,7 @@ const printLab=(()=>{
       prefs.locks=Array.from({length:+e.target.value},(_,i)=>prefs.locks[i]||null);compute();
     };
     for(const k of ['priority','budget','layer','nozzle'])$('mp-'+k).onchange=e=>{
-      prefs[k]=+e.target.value;
+      prefs[k]=+e.target.value;Works.dirty();
       if(k==='priority'||k==='budget')compute();else update();
     };
     $('mpZ').oninput=e=>{slice=+e.target.value;section()};
@@ -147,7 +148,7 @@ const printLab=(()=>{
   }
   function apply(viewIndex){
     if(!plan||busy)return;
-    enabled=true;setLook(0);showPhysical(true);summary();$('box').close();view(viewIndex,true);
+    enabled=true;Works.dirty();setLook(0);showPhysical(true);summary();$('box').close();view(viewIndex,true);
     if(matchMedia('(max-width:50em)').matches)$('stage').scrollIntoView({block:'nearest'});
   }
   function preview(){
@@ -213,7 +214,7 @@ const printLab=(()=>{
     const id=++serial,ref=$('mpInfo');
     busy=true;error='';update();
     try{
-      const ans=await run('pack',{plan,size,format,lang:document.documentElement.lang,offset:model.offset,layer:prefs.layer,prefs},id);
+      const ans=await run('pack',{plan,size,format,lang:document.documentElement.lang,offset:model.offset,deltas:model.relief?.deltas,layer:prefs.layer,prefs},id);
       if(id!==serial||!ans||!ref.isConnected||!opened())return;
       if(ans.error)throw Error(ans.error);
       const suffix=format==='3mf'?'.3mf':'_STL.zip';

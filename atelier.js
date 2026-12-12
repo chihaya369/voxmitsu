@@ -11,8 +11,8 @@ const Atelier=(()=>{
   ];
   // Group by orientation and plane, then cover each flat single-colour tile run.
   function geometry(job,measure=false){
-    const {packed,dim,size,N,offset}=job;
-    const step=size/Math.max(...dim),L=N+1,compact=job.merge&&!offset;
+    const {packed,dim,size,N,offset,relief}=job;const smooth=relief?[]:null;
+    const step=size/Math.max(...dim),L=N+1,compact=job.merge&&!offset&&!relief;
     const lookup=measure?null:new Int32Array(L**3);
     const verts=[],indices=[],colors=[],dirs=[],normals=[];
     let count=0;
@@ -26,12 +26,16 @@ const Atelier=(()=>{
         const key=X+L*(Y+L*Z);
         if(!lookup[key]){
           lookup[key]=verts.length/3+1;
-          verts.push(X*step,(Y+(offset?offset[key]:0))*step,Z*step);
+          if(relief){
+            const {deltas,normals}=relief,j=3*key;
+            verts.push((X+deltas[j]/256)*step,(Y+deltas[j+1]/256)*step,(Z+deltas[j+2]/256)*step);
+            smooth.push(normals[j]/127,normals[j+1]/127,normals[j+2]/127);
+          }else verts.push(X*step,(Y+(offset?offset[key]:0))*step,Z*step);
         }
         indices.push(lookup[key]-1);
       }
       colors.push(c);dirs.push(d);
-      if(offset){
+      if(offset||relief){
         const [a,b,e,f]=indices.slice(-4).map(k=>3*k);
         const u=verts[e]-verts[a],v=verts[e+1]-verts[a+1],w=verts[e+2]-verts[a+2];
         const U=verts[f]-verts[b],V=verts[f+1]-verts[b+1],W=verts[f+2]-verts[b+2];
@@ -76,7 +80,7 @@ const Atelier=(()=>{
       }
     }
     if(measure)return count;
-    return {verts,indices:Int32Array.from(indices),colors:Uint32Array.from(colors),dirs,faceNormals:normals,dim,step};
+    return {verts,indices:Int32Array.from(indices),colors:Uint32Array.from(colors),dirs,faceNormals:normals,smooth,dim,step};
   }
   // Tiny lossless emissive atlas, only for the emissive preset.
   function png(w,h,data){
@@ -125,7 +129,9 @@ const Atelier=(()=>{
       positions[i*3]=(v[j]-dim[0]*step*.5)/1000;
       positions[i*3+1]=v[j+2]/1000;
       positions[i*3+2]=(dim[1]*step*.5-v[j+1])/1000;
-      normals[i*3]=faceNormals[n];normals[i*3+1]=faceNormals[n+2];normals[i*3+2]=-faceNormals[n+1];
+      const soft=m.smooth&&(m.smooth[j]||m.smooth[j+1]||m.smooth[j+2]);
+      const values=soft?m.smooth:faceNormals,off=soft?j:n;
+      normals[i*3]=values[off];normals[i*3+1]=values[off+2];normals[i*3+2]=-values[off+1];
       for(let a=0;a<3;a++){
         const f=positions[3*i+a];lo[a]=Math.min(lo[a],f);hi[a]=Math.max(hi[a],f);
         rgba[4*i+a]=Math.round(65535*linear[(c>>(16-8*a))&255]);

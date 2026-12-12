@@ -354,7 +354,7 @@ area.onkeydown=e=>{
 buttons.forEach((b,i)=>b.onclick=()=>{setPlay(false);turnTo(i,prefers.matches?0:.87)});
 $('showPause').onclick=()=>setPlay(!playing);
 $('showGo').onclick=leave;
-$('showOpen').onclick=()=>$('project').click();
+$('showOpen').onclick=()=>Works.open();
 $('showEdit').onclick=()=>creator.example(sources.map(s=>({...s})));
 $('showAgain').onclick=()=>{show();$('showGo').focus({preventScroll:true})};
 document.addEventListener('visibilitychange',()=>{prev=0;if(document.hidden)cancelAnimationFrame(raf),raf=0;else wake()});

@@ -3,7 +3,7 @@ const VoxLang = (() => {
   let language = VoxLocale.index;
   const phrases = new Map(), patterns = [];
   const variables = {face:'(正面|右側面|上面|横|上)', fmt:'(GLB|FBX|3MF|STL)', n:'([+−-]?[0-9,.\u00a0\u202f]+)'};
-  for (const row of [...VoxMessages,...VoxMore]) {
+  for (const row of [...VoxMessages,...VoxMore,...WorkshopLang]) {
     const pieces = row[0].split(/\[(face|fmt|n)\]/g);
     if (pieces.length === 1) phrases.set(row[0],row);
     else {

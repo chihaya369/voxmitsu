@@ -23,7 +23,11 @@
 #word {width:100%;min-width:0;text-align:center;border:1px solid #cbd4eb;border-radius:.6rem;padding:.48rem;font-size:max(16px,1rem)}
 #word:focus {outline:2px solid #6054e8}
 .decoChoices,#penTypes,#stamps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
-#penTypes{grid-template-columns:repeat(4,minmax(0,1fr))}
+#deco #inkTools #penTypes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.28rem}
+#deco #penTypes button{min-height:44px;padding-inline:.15rem}
+#deco .decoPanel{scroll-padding-top:3.7rem}
+#deco .penHistory button{min-width:44px;min-height:44px}
+#deco .decoPanel:focus-within{scrollbar-color:#c5cce0 transparent}
 #stamps{grid-template-columns:repeat(6,minmax(0,1fr))}
 #deco .decoChoices button,#penTypes button,#stamps button {min-width:0;gap:.25rem;padding:.26rem .16rem;font-size:.81rem;line-height:1.3;flex-wrap:wrap}
 #deco button[aria-pressed=true]:is(.active){background:#efefff;color:#4135b3;border-color:#604ff0;box-shadow:0 0 0 1px #604ff0 inset}

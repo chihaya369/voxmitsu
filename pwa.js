@@ -72,7 +72,7 @@ function installGuide() {
     '<button hidden id="installNow" class="primary wide">アプリをインストール</button>' +
     (standalone() ? '<p>アプリとして起動しています。</p>' : (appleMobile ? ios + android : android + ios) +
     '<h3>PCやその他のブラウザ</h3><p>アドレスバーやメニューのインストールを選びます。項目がない場合はブックマークから使えます。アプリ内ブラウザでは標準ブラウザで開き直してください。</p>') +
-    '<div class="info" id="offlineState"></div><p>入力画像と立体の処理はこの端末内で行います。編集データは自動保存されません。</p>' +
+    '<div class="info" id="offlineState"></div><p>立体を作成した後の変更は、このブラウザに自動保存されます。サイトデータを消すと作品も消えます。大切な作品はファイルにも保存してください。</p>' +
     '<details><summary style="cursor:pointer;padding:.8rem 0">アプリの詳細</summary>' +
     '<a class="codeLink" href="' + repository + '" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a><a class="licenseLink" href="' + repository + '/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス（改造・再配布可）</a></details>');
   textControl();
@@ -96,8 +96,8 @@ function appMenu() {
     '<button id="menuHelp">'+icon('help')+'使い方</button></nav>');
   textControl();
   $('menuSave').hidden=$('menuShot').hidden= document.body.classList.contains('creating');
-  $('menuOpen').onclick = () => { $('box').close(); $('project').click(); };
-  $('menuSave').onclick = () => { $('box').close(); saveProject(); };
+  $('menuOpen').onclick = () => { Works.open(); };
+  $('menuSave').onclick = () => { Works.open(true); };
   $('menuShot').onclick = () => { $('box').close(); captureImage(); };
   $('menuHelp').onclick = showHelp;
   $('installMenu').onclick = installGuide;

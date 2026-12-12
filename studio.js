@@ -19,6 +19,7 @@ function generate(){
  scaleUI();printLab.refresh();schedule()
 }
 function scaleUI(){
+ Works.dirty();
  renderDepth();let m=model;$("width").value=size;$("size").value=size;
  $("pitch").textContent=m.blocks?(size/m.max).toFixed(2)+" mm / 個":"—";
  $("stats").innerHTML=icon("cube")+"<strong>"+m.blocks.toLocaleString("ja")+"</strong> 個 <i></i>"+(m.blocks?dims()+" mm":"—");
@@ -51,6 +52,7 @@ function pane(i){
  if(matchMedia('(max-width:760px)').matches)document.querySelector('aside').scrollTop=0
 }
 function restoreOptions(o){
+ Forms.restore(o.form);
  printLab.restore(o.filaments);digital.restore(o.digital);
  limit=limits.includes(o.limit)?o.limit:0;select("limits",limits.indexOf(limit));
  $('engrave').checked=!!o.engrave;$('strength').value=Number.isFinite(o.strength)?clip(o.strength,10,75):55
@@ -120,6 +122,7 @@ function printStats(){
  let p=size/model.max;return [["支持面の端までの重心余裕",(model.margin*p).toFixed(1)+" mm"],["中実体積の目安",Math.round(model.blocks*p**3/1000)+" cm³"],["判定条件","均一密度・彫り込み前"]]
 }
 function carveModel(){
+ Forms.prepare();Works.dirty();
  model.frontTrim=0;model.offset=null;if(!carving()||!model.blocks)return;
  let L=n+1,sum=new Float32Array(L**3),num=new Uint8Array(L**3),amp=+$("strength").value/100;
  for(let [x,y,z,d,c] of model.faces)if(d===3){

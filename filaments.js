@@ -279,7 +279,7 @@ const Filaments = (() => {
     }
     return lists;
   }
-  function partMesh(list,N,mm,offset) {
+  function partMesh(list,N,mm,offset,deltas) {
     const L=N+1,lookup=new Uint32Array(L**3),indices=new Uint32Array(list.length*4),verts=[];
     let j=0;
     for(const code of list){
@@ -288,7 +288,8 @@ const Filaments = (() => {
         const a=corners3[p],X=x+a[0],Y=y+a[1],Z=z+a[2],k=X+L*(Y+L*Z);
         if(!lookup[k]){
           lookup[k]=1+verts.length/3;
-          verts.push(X*mm,(Y+(offset?offset[k]:0))*mm,Z*mm);
+          if(deltas)verts.push((X+deltas[3*k]/256)*mm,(Y+deltas[3*k+1]/256)*mm,(Z+deltas[3*k+2]/256)*mm);
+          else verts.push(X*mm,(Y+(offset?offset[k]:0))*mm,Z*mm);
         }
         indices[j++]=lookup[k]-1;
       }
@@ -312,7 +313,7 @@ const Filaments = (() => {
     }
     return out;
   }
-  function pack({plan:p,size,offset,format,layer,prefs,lang}) {
+  function pack({plan:p,size,offset,deltas,format,layer,prefs,lang}) {
     const mm=size/Math.max(...p.dim),lists=boundaries(p);
     const active=p.colors.map((c,i)=>({i,color:hex(c),name:'F'+String(i+1).padStart(2,'0')+'_'+hex(c).slice(1),blocks:p.counts[i]})).filter(s=>s.blocks);
     if(!active.length)throw Error('空のモデルです。');
@@ -320,7 +321,7 @@ const Filaments = (() => {
       estimate:changes(p.after,mm,layer),protectedCells:p.protectedCells,conflicts:p.collisions};
     const report=new TextEncoder().encode(JSON.stringify(info,null,2));
     if(format==='stls'){
-      const files=active.map(s=>[s.name+'.stl',binarySTL(partMesh(lists[s.i],p.N,mm,offset))]);
+      const files=active.map(s=>[s.name+'.stl',binarySTL(partMesh(lists[s.i],p.N,mm,offset,deltas))]);
       const note={
         'zh-Hans':'将所有 STL 一起导入为同一模型的多个零件，保留共同原点。请勿单独移动或贴底。按 F 编号分配耗材，打印前检查支撑与切片。',
         'zh-Hant':'將所有 STL 一起匯入為同一模型的多個零件，保留共同原點。請勿個別移動或貼底。依 F 編號指派線材，列印前確認支撐與切片。',
@@ -336,7 +337,7 @@ const Filaments = (() => {
     for(const a of active)s+='<base name="'+a.name+'" displaycolor="'+a.color+'"/>';
     s+='</basematerials>';
     for(const [id,spool] of active.entries()){
-      const {indices:q,verts:v}=partMesh(lists[spool.i],p.N,mm,offset);
+      const {indices:q,verts:v}=partMesh(lists[spool.i],p.N,mm,offset,deltas);
       s+='<object id="'+(id+2)+'" type="model" pid="1" pindex="'+id+'" name="'+spool.name+'"><mesh><vertices>';
       for(let i=0;i<v.length;i+=3){
         s+='<vertex x="'+ +v[i].toFixed(6)+'" y="'+ +v[i+1].toFixed(6)+'" z="'+ +v[i+2].toFixed(6)+'"/>';

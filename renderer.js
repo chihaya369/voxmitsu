@@ -50,6 +50,13 @@ function startGL(){
  layout(location=0) in vec4 base;
  layout(location=1) in vec3 rgb;
  layout(location=2) in vec4 depths;
+ layout(location=3) in vec3 move0;layout(location=4) in vec3 norm0;
+ layout(location=5) in vec3 move1;layout(location=6) in vec3 norm1;
+ layout(location=7) in vec3 move2;layout(location=8) in vec3 norm2;
+ layout(location=9) in vec3 move3;layout(location=10) in vec3 norm3;
+ uniform highp int form;
+ out vec3 surfaceNormal;
+ out float crevice;
  uniform vec3 size;
  uniform vec2 viewport;
  uniform vec2 camera;
@@ -64,6 +71,10 @@ function startGL(){
  void main(){
  int i=order[gl_VertexID],c=corners[int(base.w)][i];
  vec3 corner=vec3(c&1,(c>>1)&1,c>>2);corner.y+=depths[i];
+ vec3 delta=i==0?move0:i==1?move1:i==2?move2:move3;
+ vec3 normalIn=(i==0?norm0:i==1?norm1:i==2?norm2:norm3)/127.;
+ corner+=delta/256.;
+ crevice=dot(normalIn,delta)/94.;
  uv=vec2(i==1||i==2?1.:0.,i>=2?1.:0.);
  vec3 p=base.xyz+.5-size*.5+(corner-.5)*(1.-spread*.58);
  float r=hashPoint(base.xyz+3.),s=hashPoint(base.zxy+8.),t=hashPoint(base.yzx+2.);
@@ -73,6 +84,8 @@ function startGL(){
  p+=spread*max(max(size.x,size.y),size.z)*vec3(r-.5,s-.5,t-.5)*1.75;
  float sy=sin(camera.x),cy=cos(camera.x),sp=sin(camera.y),cp=cos(camera.y);
  float X=cy*p.x+sy*p.y,Y=cy*p.y-sy*p.x;
+ float ny=cy*normalIn.y-sy*normalIn.x;
+ surfaceNormal=vec3(cy*normalIn.x+sy*normalIn.y,ny*sp+normalIn.z*cp,-ny*cp+normalIn.z*sp);
  position=vec3(X,Y*sp+p.z*cp,-Y*cp+p.z*sp);
  gl_Position=vec4(position.xy*viewport,-position.z/512.,1.);
  color=rgb;
@@ -83,6 +96,9 @@ function startGL(){
  in vec2 uv;
  in vec3 position;
  flat in float sparkle;
+ in vec3 surfaceNormal;
+ in float crevice;
+ uniform highp int form;
  uniform int style;
  uniform int finish;
  uniform vec2 camera;
@@ -91,6 +107,7 @@ function startGL(){
  void main(){
  if(style==2){result=vec4(.095,.08,.165,1.);return;}
  vec3 N=normalize(cross(dFdx(position),dFdy(position)));
+ if(form>=2&&length(surfaceNormal)>.05)N=normalize(mix(N,normalize(surfaceNormal),form==3?.98:.58));
  float shade=clamp(.81+.19*N.z+.065*N.y-.03*N.x,.55,1.1);
  vec3 v=color*shade;
  if(style==1){
@@ -110,8 +127,24 @@ function startGL(){
    if(finish==5)v+=.23*soft+.45*edge+.07*stripe;
    if(finish==6)v+=(.21+.5*edge)*(.5+.5*cos(6.283185*(position.y*.027+edge+camera.x*.2+vec3(0.,.33,.67))));
  }
+ if(form>=2){
+   float gloss=finish==1?.6:finish==2?.88:finish==3?.38:finish==5?.8:.14;
+   vec3 R=reflect(vec3(0.,0.,-1.),N);
+   vec3 key=normalize(vec3(-.6,.74,.65)),bg=normalize(vec3(.65,.38,-.62));
+   float diffuse=.5+.5*dot(N,key),rim=pow(1.-max(0.,N.z),3.);
+   float box=pow(max(0.,dot(R,key)),mix(10.,55.,gloss));
+   float edge=pow(max(0.,dot(R,bg)),8.);
+   float env=.5+.5*R.y;
+   float ao=clamp(.96-.34*crevice,.6,1.);
+   vec3 albedo=style==1?vec3(.84,.87,.96):color;
+   vec3 lit=albedo*(vec3(.35,.38,.5)+diffuse*vec3(.75,.68,.58))*ao;
+   lit+=vec3(.95,.97,1.)*(box*gloss*.7+edge*.26+rim*.12);
+   if(style==0&&finish==2)lit=mix(lit,albedo*(.35+env*.7+.65*smoothstep(.65,.78,env))+box*.72+edge*.56,.75);
+   if(style==0&&finish>=4)lit=mix(lit,v,.62);
+   v=mix(v,lit,form==3?1.:.56);
+ }
  vec2 u=min(uv,1.-uv)/max(fwidth(uv),vec2(.00001));
- float grid=smoothstep(.05,.65,min(u.x,u.y));v*=mix(style==1?.96:.88,1.,grid);
+ float grid=smoothstep(.05,.65,min(u.x,u.y));if(form==0)v*=mix(style==1?.96:.88,1.,grid);
  v+=spread*(vec3(.12,.22,.37)+vec3(1.)*pow(sparkle,12.));
  float alpha=(style==0&&finish==5)?.68:1.;
  result=vec4(v*alpha,alpha);
@@ -122,13 +155,32 @@ function startGL(){
  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
  let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
  for(let [a,l,o] of [[0,4,0],[1,3,4],[2,4,8]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,l,gl.UNSIGNED_BYTE,a!==0,12,o);gl.vertexAttribDivisor(a,1)}
- const loc=k=>gl.getUniformLocation(pr,k),sz=loc("size"),vp=loc("viewport"),cam=loc("camera"),style=loc("style"),finish=loc("finish"),spread=loc("spread");
+ const detailBuf=gl.createBuffer(),loc=k=>gl.getUniformLocation(pr,k),form=loc("form"),sz=loc("size"),vp=loc("viewport"),cam=loc("camera"),style=loc("style"),finish=loc("finish"),spread=loc("spread");
  return {upload(){
  let data=new Uint8Array(model.faces.length*12),k=0;
  for(let [x,y,z,d,c] of model.faces){
  data[k++]=x;data[k++]=y;data[k++]=z;data[k++]=d;data[k++]=c>>16;data[k++]=c>>8;data[k++]=c;k++;
  if(model.offset){for(let t of quads[d]){let o=corners[t];data[k++]=Math.round(255*inset(x+o[0],y+o[1],z+o[2]))}}else k+=4
- }gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+ }gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ const shape=model.relief;
+ if(shape){
+   const L=n+1,details=new Int8Array(model.faces.length*24);
+   let at=0;
+   for(const [x,y,z,d] of model.faces)for(const j of quads[d]){
+     const p=corners[j],t=3*(x+p[0]+L*(y+p[1]+L*(z+p[2])));
+     for(let a=0;a<3;a++)details[at++]=shape.deltas[t+a];
+     for(let a=0;a<3;a++)details[at++]=shape.normals[t+a];
+   }
+   gl.bindBuffer(gl.ARRAY_BUFFER,detailBuf);gl.bufferData(gl.ARRAY_BUFFER,details,gl.STATIC_DRAW);
+ }
+ for(let a=3;a<11;a++){
+   if(shape){
+     gl.enableVertexAttribArray(a);
+     gl.vertexAttribPointer(a,3,gl.BYTE,false,24,3*(a-3));gl.vertexAttribDivisor(a,1);
+   }else gl.disableVertexAttribArray(a);
+ }
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ gl.uniform1i(form,model.form||0);
  },draw(){
  let w=scene.clientWidth,h=scene.clientHeight,scale=viewScale(w,h),r=Math.min(devicePixelRatio||1,2,2100/Math.max(w,h));
  if(gpu.width!==Math.round(w*r)||gpu.height!==Math.round(h*r)){gpu.width=Math.round(w*r);gpu.height=Math.round(h*r)}
@@ -152,6 +204,39 @@ async function captureImage(){
 }
 
 let scene=$('scene'),ctx=scene.getContext("2d"),bitmap,depth;
+// Software fallback for browsers without WebGL 2.
+function softRelief(data,depth,W,H,A,B,C,zero){
+ const {deltas,normals}=model.relief,L=n+1,p=new Float32Array(16);
+ function triangle(a,b,c,r,g,blue){
+   const x=p[a],y=p[a+1],dx=p[b]-x,dy=p[b+1]-y,ex=p[c]-x,ey=p[c+1]-y,det=dx*ey-dy*ex;
+   if(det>=-.000001)return;
+   const x0=Math.max(0,Math.ceil(Math.min(x,p[b],p[c]))),x1=Math.min(W-1,Math.max(x,p[b],p[c]));
+   const y0=Math.max(0,Math.ceil(Math.min(y,p[b+1],p[c+1]))),y1=Math.min(H-1,Math.max(y,p[b+1],p[c+1]));
+   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+     const u=((i-x)*ey-(j-y)*ex)/det,v=((j-y)*dx-(i-x)*dy)/det,w=1-u-v;
+     if(u<-.00001||v<-.00001||w<-.00001)continue;
+     const at=j*W+i,z=w*p[a+2]+u*p[b+2]+v*p[c+2];
+     if(z<depth[at])continue;
+     depth[at]=z;
+     const t=mode===2?1:w*p[a+3]+u*p[b+3]+v*p[c+3];
+     data[at]=0xff000000|Math.min(255,r*t)|(Math.min(255,g*t)<<8)|(Math.min(255,blue*t)<<16);
+   }
+ }
+ const inv=1/(Math.hypot(A[0],B[0])||1);
+ for(const [x,y,z,d,rgb] of model.faces){
+   let j=0;
+   for(const corner of quads[d]){
+     const pt=corners[corner],k=3*(x+pt[0]+L*(y+pt[1]+L*(z+pt[2])));
+     const X=x+pt[0]+deltas[k]/256,Y=y+pt[1]+deltas[k+1]/256,Z=z+pt[2]+deltas[k+2]/256;
+     for(let i=0;i<3;i++)p[j++]=zero[i]+X*A[i]+Y*B[i]+Z*C[i]-(i===2?0:.5);
+     const a=normals[k]/127,b=normals[k+1]/127,c=normals[k+2]/127;
+     const nx=(a*A[0]+b*B[0])*inv,ny=-(a*A[1]+b*B[1]+c*C[1])*inv,nz=a*A[2]+b*B[2]+c*C[2];
+     p[j++]=.71+.22*nz+.18*ny-.14*nx+.25*Math.pow(Math.max(0,-.3*nx+.4*ny+.86*nz),20);
+   }
+   const v=mode===2?0x1b1830:mono?0xe0e6fa:rgb,r=v>>16,g=v>>8&255,b=v&255;
+   triangle(0,4,8,r,g,b);triangle(0,8,12,r,g,b);
+ }
+}
 function renderCanvas(){
  if(!model)return;
  let w=scene.clientWidth,h=scene.clientHeight;if(!w||!h)return;
@@ -171,12 +256,12 @@ function renderCanvas(){
  });
  depth.fill(-1e8);let data=new Uint32Array(bitmap.data.buffer);data.fill(0);
  let edge=clip(.40/s,.012,.09);
- for(let F of model.faces){
+ if(model.relief)softRelief(data,depth,W,H,A,B,C,zero);else for(let F of model.faces){
  let x=F[0],y=F[1],z=F[2],plan=plans[F[3]];if(!plan)continue;
  let {O,a,b,ux,uy,vx,vy,left,top,right,bottom,light}=plan,ox=O[0]+x*A[0]+y*B[0]-.5,oy=O[1]+x*A[1]+y*B[1]+z*C[1]-.5,oz=O[2]+x*A[2]+y*B[2]+z*C[2];
  let x0=Math.max(0,Math.ceil(ox+left-.0001)),y0=Math.max(0,Math.ceil(oy+top-.0001)),x1=Math.min(W-1,ox+right+.0001),y1=Math.min(H-1,oy+bottom+.0001);
  if(mode===2)light=1;else if(mono&&F[3]===3&&carving())light*=F[5];let v=mode===2?0x1b1830:mono?0xe0e6fa:F[4],r=Math.min(255,(v>>16)*light),g=Math.min(255,(v>>8&255)*light),bv=Math.min(255,(v&255)*light);
- let color=0xff000000|r|g<<8|bv<<16,grid=mode===2?color:0xff000000|r*.86|g*.86<<8|bv*.86<<16;
+ let color=0xff000000|r|g<<8|bv<<16,grid=mode===2||model.form?color:0xff000000|r*.86|g*.86<<8|bv*.86<<16;
  for(let j=y0;j<=y1;j++){let q=j*W+x0,U=ux*(x0-ox)+uy*(j-oy),V=vx*(x0-ox)+vy*(j-oy);
  for(let i=x0;i<=x1;i++,q++,U+=ux,V+=vx){
  if(U<-.00001||U>1.00001||V<-.00001||V>1.00001)continue;

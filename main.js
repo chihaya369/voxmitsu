@@ -4,7 +4,7 @@ const digital=(()=>{
   let kind=0,merge=true;
   const options=Atelier.styles.map(([,label],i)=>'<option value="'+i+'">'+label+'</option>').join('');
   function change(k){
-    kind=k;
+    kind=k;Works.dirty();
     $('surface').value=String(k);
     if($('surfaceBox'))$('surfaceBox').value=String(k);
     setLook(0);
@@ -61,11 +61,11 @@ const digital=(()=>{
       </div>`);
     const root=$('assetBox'),preview=$('axPreview'),box=$('box'),save=$('saveModel');
     const srcModel=model,style=$('surfaceBox'),reduce=$('axMerge');
-    const input={N:n,size,dim:model.dim,offset:model.offset,packed:pack()};
+    const input={N:n,size,dim:model.dim,offset:model.offset,relief:model.relief,packed:pack()};
     const total=input.packed.length;
     let active=null,mini=null,saving=false,pointer=null,angle=yaw,tilt=pitch,af=0;
     style.value=String(kind);
-    reduce.checked=merge&&!carving();reduce.disabled=carving();
+    reduce.checked=merge&&!carving()&&!model.relief;reduce.disabled=!!model.relief||carving();
     function current(){return root.isConnected&&box.open&&srcModel===model}
     function stopTask(){
       cancelAnimationFrame(af);
@@ -121,7 +121,7 @@ const digital=(()=>{
       $('axSize').textContent=dims()+' mm　·　'+(k==null?'面を集計中…':k.toLocaleString()+' 三角形'+(optimized&&k<total?'（'+(100*(1-k/total)).toFixed(1)+'% 減）':''));
       $('axDigital').hidden=!visual;
       $('axStyle').hidden=format==='fbx';
-      $('axTip').textContent=carving()?'彫り込みの形を保つため軽量化はオフです。':
+      $('axTip').textContent=model.relief?'丸みを保つため軽量化はオフです。':carving()?'彫り込みの形を保つため軽量化はオフです。':
         format==='fbx'?'形状と色のみ保存します。':engine?'ドラッグで回転。質感は目安です。':'色だけをプレビューしています。';
       $('desc').textContent=instructions[format]+(visual&&kind===6&&format!=='fbx'?' 虹色の時間変化はUnity版のみです。':'')+
         (visual&&printLab.physical()?' 現在の印刷配色を使用します。':'')+
@@ -133,9 +133,9 @@ const digital=(()=>{
       format=formats[i];info();paintPreview()
     });
     style.onchange=()=>{change(+style.value);info();paintPreview()};
-    reduce.onchange=()=>{merge=reduce.checked;info()};
+    reduce.onchange=()=>{merge=reduce.checked;Works.dirty();info()};
     info();paintPreview();
-    if(!carving()){
+    if(!carving()&&!model.relief){
       execute({...input,format:'inspect',merge:true}).then(v=>{mini=v*2;info()}).catch(()=>{mini=total;info()});
     }
     save.onclick=async()=>{

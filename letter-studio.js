@@ -10,8 +10,8 @@ function letterStudio(i,source,done,paintFirst=false){
     <div id="deco">
       <div class="letter-pad">
         <canvas id="letterCanvas" width="512" height="512" aria-label="指やマウスで描く"></canvas>
-        <div class="penHistory"><button id="undoInk" title="元に戻す">↶</button><button id="redoInk" title="やり直す">↷</button>
-          <span id="padTip"></span><button id="clearInk" title="描いた線を消す">${icon('reset')}</button></div>
+        <div class="penHistory"><button id="undoInk" aria-label="元に戻す" title="元に戻す">↶</button><button id="redoInk" aria-label="やり直す" title="やり直す">↷</button>
+          <span id="padTip"></span><button id="clearInk" aria-label="描いた線を消す" title="描いた線を消す">${icon('reset')}</button></div>
       </div>
       <div class="decoPanel">
         <div class="decoTabs"><button id="typeMode">${icon('spark')}文字デコ</button><button id="penMode">${icon('edit')}手描き</button></div>
@@ -40,6 +40,8 @@ function letterStudio(i,source,done,paintFirst=false){
     <div class="decoEnd"><button id="cancelInk">キャンセル</button><button id="useInk" class="primary">${icon('check')}この絵を使う</button></div>`);
   const box=$('box'),c=$('letterCanvas'),g=s.ink.getContext('2d'),cut=s.cut.getContext('2d');
   const undo=[],redo=[],color=creator.penPalette(hues[i]);
+  const inkTools=$('inkTools');
+  inkTools.querySelector('#penTypes').after($('traceRow'));
   let painting=paintFirst,tool=0,sticker=0,active=null,prev,dist=0;
   function sync(){
     $('undoInk').disabled=!undo.length;$('redoInk').disabled=!redo.length;
@@ -74,7 +76,7 @@ function letterStudio(i,source,done,paintFirst=false){
     for(const [id,[obj,key]] of Object.entries(fields))$(id).value=obj[key];
     $('typeGrad').checked=s.grad;$('typeEnd').disabled=!s.grad;
   }
-  $('typeGrad').onchange=e=>{s.grad=e.target.checked;reflect();update()};
+  $('typeGrad').onchange=e=>{s.grad=e.target.checked;select('looksList',-1);reflect();update()};
   for(const [id,[obj,key]] of Object.entries(fields))$(id).oninput=e=>{
     obj[key]=e.target.type==='range'?+e.target.value:e.target.value;
     if(id==='typeBorder'&&!a.line)a.line=9;
@@ -91,7 +93,8 @@ function letterStudio(i,source,done,paintFirst=false){
     });
   }
   samples('faces',L.fonts,a.font,k=>{a.font=k});
-  samples('looksList',L.looks,-1,k=>L.preset(s,k));
+  const chosen=L.looks.findIndex(([,color,end,border,shadow,line,depth])=>s.color===color&&s.grad===(color!==end)&&a.end===end&&a.border===border&&a.shadow===shadow&&a.line===line&&a.depth===depth);
+  samples('looksList',L.looks,chosen,k=>L.preset(s,k));
   reflect();
   const widths=[42,36,48,104];
   function setTool(k){

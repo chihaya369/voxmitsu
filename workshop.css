@@ -1,0 +1,27 @@
+#realLook{color:#fff;background:linear-gradient(115deg,#354acb,#7f45c0);margin-bottom:.6rem;border:0}
+.workRow,.fineControl,.fileActions,.saveCopy{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.workRow button,#formMode button,.fileActions button{padding:.55rem .36rem;line-height:1.25;flex:1;min-width:0;min-height:44px}
+.workRow #createNew{margin:0;flex:1.25}
+#workShelf{color:#3c4cb9;border-color:#d4dafa;background:#f4f6ff}
+#saveStatus{display:block;text-align:right;color:#556684;margin:.24rem .2rem .5rem;font-size:.8rem}
+.fineControl input[type=range]{flex:1;min-width:5rem;width:auto}
+#fineValue{width:4.5rem;min-height:44px;font-size:1rem;text-align:center}
+#formMode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.7rem 0}
+#formMode button[aria-pressed=true]{color:#3845c9;background:#eef2ff;border:1px solid #6164e7;box-shadow:inset 0 0 0 1px #6164e7}
+#box:has(#myWorks){width:min(42rem,96vw)}
+#myWorks p{line-height:1.55}
+.saveCopy,.fileActions{margin:.8rem 0}
+.saveCopy input{min-width:7rem;flex:1;width:auto;border:1px solid #bbc5df;border-radius:.68rem;font-size:max(16px,1rem);padding:.6rem}
+.fileActions button {color:#434ea7}
+#workGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.68rem}
+#workGrid article{position:relative;min-width:0}
+.workCard{display:grid;width:100%;text-align:left;gap:.3rem;padding:.58rem;grid-template-columns:minmax(0,1fr);justify-items:start;border:1px solid #dbe1f1;border-radius:1rem}
+.workCard:hover{border-color:#5368df;background:#f8faff}
+.workCard img{width:100%;max-height:6.5rem;object-fit:contain;border-radius:.68rem;background:linear-gradient(135deg,#ecf2ff,#f4f1ff)}
+.workCard strong,.workCard small{overflow-wrap:anywhere;max-width:100%}
+.workCard small{color:#52627e;font-weight:500}
+.workCard span{padding:.35rem .5rem;color:#3a4eb0;background:#eef2ff;font-size:.85rem;border-radius:.55rem;max-width:calc(100% - 5.2rem)}
+#workGrid .deleteWork{position:absolute;right:.45rem;bottom:.25rem;color:#93485d;font-size:.85rem;max-width:5.1rem;min-height:44px;padding:.4rem .55rem}
+#workMessage{color:#37469f}
+@media(max-width:28em){.saveCopy input,.saveCopy button{width:100%;flex:1 1 100%}}
+

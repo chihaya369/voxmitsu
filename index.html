@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="./title.css">
 <link rel="stylesheet" href="./locale.css">
 <link rel="stylesheet" href="./letter.css">
+<link rel="stylesheet" href="./workshop.css">
 </head>
 <body class="creating">
 <noscript>VoxMitsu を使うには JavaScript を有効にしてください。 / Enable JavaScript to use VoxMitsu.</noscript>
@@ -60,8 +61,8 @@
 <div class="row brand"><svg viewBox="0 0 40 40"><path fill="#4265f1" d="M20 1 38 11 20 21 2 11Z"/><path fill="#203c9a" d="m2 14 8 4.5v9l8 4.5v7L2 30zM13 20l5 3v6l-5-3z"/><path fill="#02b8a9" d="m22 23 16-9v16l-16 9v-7l9-5v-3l-9 5z"/></svg><b>VoxMitsu</b><span class="tag">STUDIO</span></div>
 <div class="row actions"><button title="ホーム画面に追加" class="flat" data-i="install" onclick="installGuide()"><span class="opt" id="installLabel">ホーム画面に追加</span></button><button id="shoot" class="flat" title="画像を保存・共有" onclick="captureImage()" data-i="camera"><span class="opt">撮影</span></button>
 <button class="flat square" title="使い方" onclick="showHelp()" data-i="help"></button>
-<button class="flat" title="プロジェクトを開く" onclick="$('project').click()" data-i="folder"><span class="opt">開く</span></button>
-<button title="プロジェクトを保存" onclick="saveProject()" data-i="save"><span class="opt">保存</span></button>
+<button class="flat" title="プロジェクトを開く" onclick="Works.open()" data-i="folder"><span class="opt">開く</span></button>
+<button title="プロジェクトを保存" onclick="Works.open(true)" data-i="save"><span class="opt">保存</span></button>
 <button class="primary" id="export" data-i="export" onclick="exportBox()">書き出し</button><button class="flat" title="メニュー" id="menuButton" data-i="menu" onclick="appMenu()" aria-haspopup="dialog"></button></div></header>
 <section id="creator" aria-labelledby="createTitle">
   <button id="backWork" type="button" data-i="next" hidden>編集中の作品に戻る</button>
@@ -77,7 +78,7 @@
     <small>画像はこの端末内で処理します。</small>
   </div>
 </section>
-<div class="main"><aside><button id="createNew" class="wide primary" data-i="plus">新しくつくる</button><button id="materialButton" aria-haspopup="dialog"><span id="materialDots" aria-hidden="true"></span>多色印刷<span id="materialState"></span></button><button id="materialCompare" hidden></button><div class="group" id="panes"></div><section id="motifs">
+<div class="main"><aside><div class="workRow"><button id="createNew" class="primary" data-i="plus">新しくつくる</button><button id="workShelf" data-i="folder">マイ作品</button></div><small id="saveStatus" role="status"></small><button id="materialButton" aria-haspopup="dialog"><span id="materialDots" aria-hidden="true"></span>多色印刷<span id="materialState"></span></button><button id="materialCompare" hidden></button><div class="group" id="panes"></div><section id="motifs">
 <div class="between"><h2>モチーフ</h2><button class="mini link" data-i="reset" onclick="resetAll()">作例に戻す</button></div>
 <div class="sources" id="sources"></div>
 <div class="sub">各面を選んで画像・文字・手描きの絵を変更</div></section>
@@ -85,7 +86,10 @@
 <hr><h2>造形設定</h2>
 <div class="field"><div class="between"><label for="size">最大サイズ</label><div class="row"><input id="size" type="number" min="20" max="500" value="120"><span class="unit">mm</span></div></div><input type="range" id="width" min="20" max="500" value="120"></div>
 <div class="field"><div class="between"><label>解像度</label><span class="unit" id="pitch"></span></div>
-<div id="res" class="group"></div></div>
+<div id="res" class="group"></div>
+<div class="fineControl"><input type="range" min="16" max="128" step="1" id="fineRes" aria-label="解像度"><input id="fineValue" type="number" inputmode="numeric" min="16" max="128" step="1" aria-label="解像度"></div>
+<p class="sub">16〜128。高いほど細かくなり、計算に時間がかかります。</p></div>
+<h2>表面の形</h2><div id="formMode"></div><button class="wide" id="realLook" data-i="spark">高精細・光沢仕上げ</button><p class="sub" id="formInfo" hidden></p>
 <div class="between check"><label for="join">離れたパーツを自動接続</label><input type="checkbox" id="join" checked></div>
 <div class="between check"><label for="tune">シルエットを自動補正</label><input type="checkbox" id="tune" checked></div>
 <div class="between check"><label for="feet">展示用の脚を追加</label><input type="checkbox" id="feet"></div>
@@ -126,9 +130,13 @@
 <script src="./letter-art.js"></script>
 <script src="./letter-studio.js"></script>
 <script src="./create.js"></script>
+<script src="./forms.js"></script>
+<script src="./works.js"></script>
 <script src="./main.js"></script>
 <script src="./pwa.js"></script>
 <script src="./title.js"></script>
 <script src="./messages.js"></script>
 <script src="./messages-more.js"></script>
-<script src="./locale.js"></script></body></html>
+<script src="./workshop-lang.js"></script>
+<script src="./locale.js"></script>
+<script>Forms.init();Works.init()</script></body></html>
