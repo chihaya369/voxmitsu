@@ -307,15 +307,16 @@ function show(){
   if(playing)turnTo(0,1.25);
 }
 function leave(){
+  Pet.cancel();
   visible=false;root.hidden=true;document.body.classList.remove('inShow');
   cancelAnimationFrame(raf);raf=0;drag=null;window.scrollTo(0,0);
   $('showAgain').focus({preventScroll:true});
 }
 function release(e){
   if(!drag||drag.id!==e.pointerId)return;
-  const tap=!drag.moved&&e.type==='pointerup';
+  const tap=Pet.end(e);
   drag=null;
-  if(tap&&!prefers.matches){shake=elapsed}
+  if(tap==='star'&&!prefers.matches){shake=elapsed}
   if(prefers.matches||tap){vx=vy=0}
   if(playing){
     const target=which,fromY=yawT,fromP=pitchT;
@@ -330,12 +331,15 @@ function release(e){
   dirty=true;wake();
 }
 area.onpointerdown=e=>{
-  if(drag||e.button!==0)return;
+  if(drag){Pet.cancel();return}
+  if(e.button!==0)return;
+  Pet.begin(e);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:yawT,b:pitchT,moved:false,t:e.timeStamp};
   area.setPointerCapture(e.pointerId);shake=-10;aim=null;vx=vy=0;
 };
 area.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return;
+  if(Pet.move(e))return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.moved&&Math.hypot(dx,dy)<4)return;
   drag.moved=true;
@@ -345,7 +349,10 @@ area.onpointermove=e=>{
 };
 area.onpointerup=area.onpointercancel=area.onlostpointercapture=release;
 area.onkeydown=e=>{
-  if(e.key.startsWith('Arrow')){
+  if(e.key==='Enter'&&!e.repeat){
+    e.preventDefault();
+    if(Pet.keypress(area)==='star'&&!prefers.matches){shake=elapsed;wake()}
+  }else if(e.key.startsWith('Arrow')){
     e.preventDefault();setPlay(false);
     yawT+=.18*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
     pitchT+=.18*((e.key==='ArrowDown')-(e.key==='ArrowUp'));

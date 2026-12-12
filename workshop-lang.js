@@ -1,4 +1,9 @@
 const WorkshopLang = [
+["効果音","Sound effects","音效","音效","효과음"],
+["長押しでなでる","Hold to pet","长按抚摸","長按撫摸","길게 눌러 쓰다듬기"],
+["3回タップで星くずに","Triple tap for stardust","轻点三次化为星尘","輕點三下化為星塵","세 번 탭하면 별가루로"],
+["蝶・ハート・星の立体。ドラッグか矢印キーで回転、タップかEnterで返事、長押しでなでる","Butterfly, heart and star. Drag or use arrows to rotate, tap or press Enter for a reaction, hold to pet.","蝴蝶、爱心、星星。拖动或按方向键旋转，轻点或按回车键获得回应，长按抚摸。","蝴蝶、愛心、星星。拖曳或按方向鍵旋轉，輕點或按 Enter 鍵獲得回應，長按撫摸。","나비, 하트, 별. 드래그나 방향키로 회전하고 탭 또는 Enter로 반응을 보세요. 길게 누르면 쓰다듬어요."],
+["3Dプレビュー。タップかEnterで返事、長押しでなでる","3D preview. Tap or press Enter for a reaction, hold to pet.","3D 预览。轻点或按回车键获得回应，长按抚摸。","3D 預覽。輕點或按 Enter 鍵獲得回應，長按撫摸。","3D 미리보기. 탭 또는 Enter로 반응을 보세요. 길게 누르면 쓰다듬어요."],
 ["作成アプリ","Made with","创作工具","創作工具","제작 앱"],
 ["画像を共有","Share image","分享图片","分享圖片","이미지 공유"],
 ["動画を共有","Share video","分享视频","分享影片","동영상 공유"],

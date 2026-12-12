@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="./workshop.css">
 <link rel="stylesheet" href="./share.css">
 <link rel="stylesheet" href="./cosmos.css">
+<link rel="stylesheet" href="./pet.css">
 </head>
 <body class="creating">
 <noscript>VoxMitsu を使うには JavaScript を有効にしてください。 / Enable JavaScript to use VoxMitsu.</noscript>
@@ -28,6 +29,7 @@
   <div class="showBar">
     <div class="showBrand"><svg viewBox="0 0 40 40"><path fill="#d9feff" d="M20 1 38 11 20 21 2 11Z"/><path fill="#737afc" d="m2 14 8 4.5v9l8 4.5v7L2 30zM13 20l5 3v6l-5-3z"/><path fill="#35efde" d="m22 23 16-9v16l-16 9v-7l9-5v-3l-9 5z"/></svg> <span>3D ART STUDIO</span></div>
     <div class="showMenu">
+      <button class="petSound" title="効果音" aria-label="効果音"></button>
       <button id="showPause" aria-label="自動回転を止める" title="自動回転を止める">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
       </button>
@@ -40,7 +42,7 @@
       <p>ひとつの立体、みっつの景色。</p>
     </div>
     <div class="showArt">
-      <div id="showOrbit" tabindex="0" role="group" aria-label="蝶・ハート・星の立体。ドラッグか矢印キーで回転、タップで粒子に分解">
+      <div id="showOrbit" tabindex="0" role="group" aria-label="蝶・ハート・星の立体。ドラッグか矢印キーで回転、タップかEnterで返事、長押しでなでる">
         <canvas id="showGlow" aria-hidden="true"></canvas>
         <canvas id="showGL" aria-hidden="true"></canvas>
         <canvas id="showCPU" aria-hidden="true" hidden></canvas>
@@ -56,7 +58,7 @@
       <button id="showEdit" data-i="edit">この作例を編集</button>
     </div>
   </div>
-  <div class="showFoot"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M5 15C-6 7 28 6 21 14Q17 18 7 16m2-3-3 3 3 3M12 5v7"/></svg>ドラッグで回転</span><i></i><span>タップで星くずに</span></div>
+  <div class="showFoot"><span>ドラッグで回転</span><i></i><span>長押しでなでる</span><i></i><span>3回タップで星くずに</span></div>
   <a class="studioCredit" href="https://x.com/chihaya_369" target="_blank" rel="author noopener noreferrer"><span>作者 ちはや</span><bdi>X @chihaya_369 <span aria-hidden="true">↗</span></bdi></a>
 </section>
 <header>
@@ -108,9 +110,9 @@
 <p class="sub">明るい部分を残して暗い部分を彫り込み、単色でも光の陰影で模様を表現します。</p><div class="digitalTools"><label>3Dの質感<select id="surface"></select></label><div><button id="quickKit">Unity・Blender</button><button id="quickGLB">GLB</button></div></div></section><button id="optimize" class="wide" data-i="spark" onclick="optimize()">造形候補を比較</button><div id="err" hidden></div>
 <button class="wide" data-i="check" onclick="qaBox()" id="qaBtn">印刷前チェック</button>
 </aside>
-<main><div class="stage" id="stage"><canvas id="sky"></canvas><canvas id="gpu"></canvas><canvas id="scene" aria-label="3Dモデルのプレビュー"></canvas>
+<main><div class="stage" id="stage"><canvas id="sky"></canvas><canvas id="gpu"></canvas><canvas id="scene" tabindex="0" aria-label="3Dプレビュー。タップかEnterで返事、長押しでなでる"></canvas>
 <div class="tools"><div class="group" id="views"></div>
-<div class="row"><button id="blast" title="星屑から再構築" data-i="spark" onclick="explode()"><span>再構築</span></button>
+<div class="row"><button class="petSound" title="効果音" aria-label="効果音"></button><button id="blast" title="星屑から再構築" data-i="spark" onclick="explode()"><span>再構築</span></button>
 <button id="spin" data-i="play" onclick="animateToggle()" title="自動回転"><span>自動回転</span></button></div></div>
 <div id="looks" class="group"></div>
 <div class="rail"><button class="square" data-i="plus" onclick="zoomBy(1.16)" title="拡大"></button><span id="zoom">100%</span><button class="square" data-i="minus" title="縮小" onclick="zoomBy(1/1.16)"></button>
@@ -125,6 +127,7 @@
 <script src="./inputs.js"></script>
 <script src="./voxels.js"></script>
 <script src="./studio.js"></script>
+<script src="./pet.js"></script>
 <script src="./renderer.js"></script>
 <script src="./project.js"></script>
 <script src="./mesh.js"></script>

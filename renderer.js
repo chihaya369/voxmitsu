@@ -289,6 +289,7 @@ scene.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-.001*e.deltaY))};
 const fingers=new Map();let tapTime=0,pairDistance=0,pairZoom=1;
 function separation(){let [a,b]=fingers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
 scene.onpointerdown=e=>{
+ if(fingers.size)Pet.cancel();else Pet.begin(e);
  stop();sparkStart=0;burst=0;scene.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(fingers.size===1){dragging=[e.clientX,e.clientY,yaw,pitch,performance.now()]}
  else{pairDistance=separation();pairZoom=zoom;tapTime=0;dragging[4]=0}
@@ -297,14 +298,18 @@ scene.onpointermove=e=>{
  if(!fingers.has(e.pointerId)||!dragging)return;
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(fingers.size>=2){zoomBy((pairZoom*separation()/pairDistance)/zoom);return}
+ if(Pet.move(e))return;
+ dragging[4]=0;
  let dx=dragging[0]-e.clientX,dy=e.clientY-dragging[1];if(Math.abs(dx)+Math.abs(dy)>3)select("views",0);
  yaw=dragging[2]+dx*.009;pitch=dragging[3]+dy*.009;schedule()
 };
-scene.onlostpointercapture=e=>{
+scene.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();Pet.keypress(scene)}};
+scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
  if(!fingers.delete(e.pointerId))return;
+ const tap=Pet.end(e);
  if(fingers.size){let p=fingers.values().next().value;dragging=[p.x,p.y,yaw,pitch,0];return}
  let t=performance.now();
- if(dragging&&dragging[4]&&t-dragging[4]<260&&Math.abs(yaw-dragging[2])+Math.abs(pitch-dragging[3])<.065){
+ if(tap&&dragging&&dragging[4]&&t-dragging[4]<260&&Math.abs(yaw-dragging[2])+Math.abs(pitch-dragging[3])<.065){
  if(tapTime&&t-tapTime<350){view(0,true);tapTime=0}else tapTime=t
  }
  dragging=null;schedule()

@@ -1,0 +1,36 @@
+#showcase .showMenu .petSound,#stage .tools .row .petSound {
+  width:44px;height:44px;padding:0;flex:none;touch-action:manipulation;
+}
+#showcase .showMenu .petSound[aria-pressed=true],#stage .tools .petSound[aria-pressed=true] {
+  color:#8effed;background:#38edd51a;border-color:#72ffe253
+}
+.petSound svg {width:20px;height:20px}
+#showOrbit {-webkit-touch-callout:none}
+.petBubble {
+  position:absolute;z-index:1;pointer-events:none;width:50px;height:48px;
+  margin:-24px 0 0 -25px;animation:petHello 1s both;
+  filter:drop-shadow(0 0 9px #7aaff688);
+}
+.petBubble.love {animation-duration:1.3s;filter:drop-shadow(0 0 9px #ff87bd88)}
+.petBubble svg {width:100%;height:100%;display:block}
+.petBubble i {position:absolute;left:17px;top:16px;width:16px;height:16px}
+@keyframes petHello {
+  0% {opacity:0;transform:translateY(22px) scale(.35)}
+  18% {opacity:1;transform:translateY(-3px) rotate(-9deg) scale(1.12)}
+  32% {transform:rotate(6deg)}
+  67% {opacity:1;transform:translateY(-4px) rotate(-3deg)}
+  100% {opacity:0;transform:translateY(-26px) scale(.82)}
+}
+@media(prefers-reduced-motion:reduce){.petBubble{animation:none}}
+@media(max-width:38em){
+  .showBrand span{display:none}
+  .showFoot{letter-spacing:0;gap:.42rem}
+}
+@media(max-width:24em){
+  .showMenu .languagePicker span{display:none}
+  .showMenu{gap:4px}
+  .showFoot i{display:none}
+  .showFoot{column-gap:.7rem}
+  #stage .tools .row button,#stage .tools .row .petSound{width:40px;padding-inline:4px}
+}
+@media(max-width:21em){.showBrand{display:none}.showMenu{margin:auto}}
