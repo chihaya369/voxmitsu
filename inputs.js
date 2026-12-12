@@ -207,11 +207,29 @@ function editUI(){
  if(t=="text"||t=="image"&&s.mode>=3){body.insertAdjacentHTML("beforeend",'<label class="between check">色<input type="color" id="color"></label>');$("color").value=s.color;$("color").oninput=e=>{s.color=e.target.value;delete s.glyph;s.grad=false;if($("grad"))$("grad").checked=false;preview()}}
  $("apply").onclick=()=>{src[editing]={...s};$("box").close();generate();view(editing+1,true)};preview()
 }
-function preview(){let a=raster(draft,n);paint($("editPreview"),a);$('apply').disabled=!a.some(Boolean);$('editErr').textContent=$('apply').disabled?'模様がありません。画像・しきい値・文字を確認してください。':''}
+let pendingImage=null;
+function preview(){
+ const a=raster(draft,n),waiting=pendingImage?.source===draft&&draft.type==='image';
+ paint($("editPreview"),a);
+ $('apply').disabled=waiting||!a.some(Boolean);
+ $('editErr').textContent=waiting?'画像を読み込み中…':$('apply').disabled?'模様がありません。画像・しきい値・文字を確認してください。':'';
+}
 function decode(url){return new Promise((ok,no)=>{let im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}
-async function loadImage(file){let s=draft,url=URL.createObjectURL(file);try{
+async function loadImage(file){
+ const s=draft,url=URL.createObjectURL(file),job=pendingImage={source:s};
+ const current=()=>pendingImage===job&&s===draft&&$('box').open&&$('editErr')&&s.type==='image';
+ try{
+ $('apply').disabled=true;$('editErr').textContent='画像を読み込み中…';
  if(!/^image\/(png|jpeg|jpg|webp|heic|heif)$/i.test(file.type)||file.size>32e6)throw Error();
- let im=await decode(url),k=Math.min(1,1024/Math.max(im.width,im.height)),c=canvas(Math.max(1,Math.round(im.width*k)));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
- if(s!==draft||!$('box').open||!$('editErr')||s.type!=='image')return;s.image=c;s.name=file.name;s.userFile=true;s.mode=c.getContext('2d').getImageData(0,0,1,1).data[3]<128?0:1;s.level=235;if(s===draft&&$('box').open)editUI()
- }catch{if(s===draft&&$('editErr'))$('editErr').textContent='画像を読み込めません。32 MB 以下の PNG・JPEG・WebP をお試しください。'}finally{URL.revokeObjectURL(url)}}
+ const im=await decode(url);
+ if(!current())return;
+ const k=Math.min(1,1024/Math.max(im.width,im.height)),c=canvas(Math.max(1,Math.round(im.width*k)));
+ c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+ const next={...s,image:c,name:file.name,userFile:true,level:235,mode:c.getContext('2d').getImageData(0,0,1,1).data[3]<128?0:1};
+ if(next.mode&&!rasterInput(next,n).some(Boolean))next.mode=0;
+ Object.assign(s,next);pendingImage=null;editUI();
+ }catch{
+   if(current()){pendingImage=null;preview();$('editErr').textContent='画像を読み込めません。32 MB 以下の PNG・JPEG・WebP をお試しください。'}
+ }finally{if(pendingImage===job)pendingImage=null;URL.revokeObjectURL(url)}
+}
 $('upload').onchange=e=>{let f=e.target.files[0];if(f)loadImage(f);e.target.value=""};

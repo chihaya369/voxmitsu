@@ -5,8 +5,12 @@
 .wordEntry button svg {width:1rem;height:1rem}
 .wordEntry button:hover,#styleText:hover {background:#e7deff}
 #styleText {margin-top:.65rem}
-#box:has(#deco){width:min(60rem,96vw);padding:clamp(.72rem,2vw,1.35rem);max-height:96vh;max-height:96dvh}
-#deco {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;margin:.75rem 0;align-items:center}
+#box:has(#deco){
+  width:min(60rem,96vw);padding:clamp(.72rem,2vw,1.35rem);
+  margin-block:2vh auto;margin-block:2dvh auto;max-height:96vh;max-height:96dvh;
+  scrollbar-gutter:stable;overflow-anchor:none
+}
+#deco {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;margin:.75rem 0;align-items:start}
 .letter-pad{min-width:0;align-self:start}
 #letterCanvas {display:block;width:min(100%,max(11rem,calc(93dvh - 13rem)));height:auto;aspect-ratio:1;touch-action:none;margin:auto;border-radius:.9rem;
   background-color:#f4f6ff;background-image:radial-gradient(#c7d0e9 1px,transparent 1.2px);background-size:16px 16px;

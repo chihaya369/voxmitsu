@@ -108,6 +108,7 @@ const Works = (()=>{
       open.querySelector('small').textContent=new Date(item.time).toLocaleString(document.documentElement.lang,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+item.n+'³';
       open.querySelector('span').textContent=item.id===id?'編集中の作品に戻る':item.auto?'自動保存':'保存した作品';
       open.onclick=async()=>{
+        const request=++workRequest;
         if(item.id===id){
           $('box').close();
           if(!$('showcase').hidden)$('showGo').click();
@@ -117,8 +118,8 @@ const Works = (()=>{
         open.disabled=true;
         try{
           const data=await operation('get',item.id);
-          if(root.isConnected&&$('box').open)await loadWork(data,item,root);
-        }catch{message.textContent='作品を開けませんでした。'}
+          if(request===workRequest)await loadWork(data,item,root,request);
+        }catch{if(request===workRequest)message.textContent='作品を開けませんでした。'}
         finally{open.disabled=false}
       };
       tile.append(open);

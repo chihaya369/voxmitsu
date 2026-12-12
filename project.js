@@ -31,22 +31,34 @@ function saveProject(name='VoxMitsu'){
  const filename=name.replace(/[\\/:*?"<>|]/g,'_')+'.json';
  saveBlob(new Blob([JSON.stringify(projectData())],{type:'application/json'}),filename)
 }
+// The latest file or shelf selection owns the result, including slow image decodes.
+let workRequest=0;
 $("project").onchange=async e=>{
  let f=e.target.files[0];if(!f)return;e.target.value="";
- try{if(f.size>32e6)throw Error();await loadWork(JSON.parse(await f.text()))
- }catch{note("VoxMitsu のプロジェクトファイルを選択してください。")}
+ const request=++workRequest,root=$('box').open?$('myWorks'):null;
+ try{
+   if(f.size>32e6)throw Error();
+   const text=await f.text();
+   if(request===workRequest)await loadWork(JSON.parse(text),null,root,request);
+ }catch{
+   if(request!==workRequest||root&&(!root.isConnected||!$('box').open))return;
+   const error="VoxMitsu のプロジェクトファイルを選択してください。";
+   if(root)$('workMessage').textContent=error;else note(error);
+ }
 };
-async function loadWork(o,item,root){
+async function loadWork(o,item,root,request=++workRequest){
+ const stale=()=>request!==workRequest||root&&(!root.isConnected||!$('box').open);
+ if(stale())return;
  if(![1,2,3,4].includes(o.version)||!Number.isInteger(o.n)||o.n<16||o.n>128||!(Number.isInteger(o.size)&&o.size>=20&&o.size<=500)||!Array.isArray(o.src)||o.src.length!==3)throw Error();
  for(let s of o.src){if(!["kitten","kuro","cat","text","image"].includes(s.type)||s.color&&!/^#[0-9a-fA-F]{6}$/.test(s.color)||s.text!==undefined&&(typeof s.text!=='string'||s.text.length>12))throw Error();
  if(s.type=="image"){if(typeof s.image!=="string"||!s.image.startsWith('data:image/png;base64,')||typeof s.name!=="string"||![0,1,2,3,4].includes(s.mode)||!Number.isInteger(s.level))throw Error();
  let im=await decode(s.image);if(im.width>1024||im.height>1024)throw Error();s.image=canvas(im.width);s.image.height=im.height;s.image.getContext("2d").drawImage(im,0,0)}
- else delete s.image;await unpackLetter(s)}
+ else delete s.image;await unpackLetter(s);if(stale())return}
  // A fine stroke may disappear when sampled on a coarse grid. Recover older
  // drafts from their original layers, keeping the saved resolution when possible.
  const resolution=[...new Set([o.n,64,96,128,80,48,32,16])].find(v=>o.src.every(s=>raster(s,v).some(Boolean)));
  if(!resolution)throw Error();
- if(root&&(!root.isConnected||!$('box').open))return;
+ if(stale())return;
  if(!creator.mayReplace())return;
  if($('box').open)$('box').close();
  creator.enter();if(typeof Works!=='undefined')Works.begin(item);restoreOptions(o);src=o.src;$("feet").checked=!!o.feet;n=resolution;size=o.size;$("join").checked=!!o.join;$("tune").checked=!!o.tune;sync();note(n===o.n?"プロジェクトを開きました":"細い線を復元するため、解像度を変更して開きました。")

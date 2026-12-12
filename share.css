@@ -25,9 +25,15 @@ header #shareWork:active {filter:brightness(.92)}
 .largeType header #shareWork {overflow-wrap:normal}
 .workRow button {gap:.3rem;padding-inline:.25rem;font-size:.875rem}
 .workRow #workShelf{flex:1.05}
-#box:has(#social){padding:clamp(.85rem,2.3vw,1.5rem);width:min(57rem,96vw);max-height:95vh;max-height:95dvh}
-#social{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:center;gap:1.25rem;margin-top:.85rem}
-.socialPreview{display:flex;align-items:center;justify-content:center;min-width:0}
+/* Keep the switches under the pointer when export and X controls appear. */
+#box:has(#social){
+  padding:clamp(.85rem,2.3vw,1.5rem);width:min(57rem,96vw);
+  margin-block:max(2.5vh,50vh - 26rem) auto;max-height:95vh;
+  margin-block:max(2.5dvh,50dvh - 26rem) auto;max-height:min(95dvh,47.5dvh + 26rem);
+  scrollbar-gutter:stable;overflow-anchor:none
+}
+#social{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:start;gap:1.25rem;margin-top:.85rem}
+.socialPreview{display:flex;align-items:center;justify-content:center;min-width:0;align-self:center}
 .socialPreview>*{display:block;max-width:100%;border-radius:1rem;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#121935;box-shadow:0 10px 26px #101a4821}
 .socialTall .socialPreview>*{width:min(100%,35vh);width:min(100%,36dvh);aspect-ratio:9/16}
 .socialTools{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;min-width:0}
