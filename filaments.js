@@ -312,7 +312,7 @@ const Filaments = (() => {
     }
     return out;
   }
-  function pack({plan:p,size,offset,format,layer,prefs}) {
+  function pack({plan:p,size,offset,format,layer,prefs,lang}) {
     const mm=size/Math.max(...p.dim),lists=boundaries(p);
     const active=p.colors.map((c,i)=>({i,color:hex(c),name:'F'+String(i+1).padStart(2,'0')+'_'+hex(c).slice(1),blocks:p.counts[i]})).filter(s=>s.blocks);
     if(!active.length)throw Error('空のモデルです。');
@@ -321,8 +321,13 @@ const Filaments = (() => {
     const report=new TextEncoder().encode(JSON.stringify(info,null,2));
     if(format==='stls'){
       const files=active.map(s=>[s.name+'.stl',binarySTL(partMesh(lists[s.i],p.N,mm,offset))]);
+      const note={
+        'zh-Hans':'将所有 STL 一起导入为同一模型的多个零件，保留共同原点。请勿单独移动或贴底。按 F 编号分配耗材，打印前检查支撑与切片。',
+        'zh-Hant':'將所有 STL 一起匯入為同一模型的多個零件，保留共同原點。請勿個別移動或貼底。依 F 編號指派線材，列印前確認支撐與切片。',
+        ko:'모든 STL을 한 모델의 여러 부품으로 함께 불러오세요. 공통 원점을 유지하고 부품을 개별적으로 옮기거나 바닥에 맞추지 마세요. F 번호에 맞춰 필라멘트를 지정하고 출력 전 서포트와 슬라이스를 확인하세요.'
+      }[lang];
       files.push(['VoxMitsu.json',report],['README.txt',new TextEncoder().encode(
-        'VoxMitsu • mm\r\n全STLを同時に1モデルの複数パーツとして読み込み、個別に移動・接地せずに同じ原点を保ちます。F番号ごとに実機のフィラメントを指定してください。\r\nImport all STLs together as parts of one object. Keep the common origin. Assign tools by F number. Check supports and slicing before printing.\r\n'+active.map(s=>s.name+'  '+s.color).join('\r\n'))]);
+        'VoxMitsu • mm\r\n'+(note?note+'\r\n':'')+'全STLを同時に1モデルの複数パーツとして読み込み、個別に移動・接地せずに同じ原点を保ちます。F番号ごとに実機のフィラメントを指定してください。\r\nImport all STLs together as parts of one object. Keep the common origin. Assign tools by F number. Check supports and slicing before printing.\r\n'+active.map(s=>s.name+'  '+s.color).join('\r\n'))]);
       return zip(files).slice(0,undefined,'application/zip');
     }
     const xml='<?xml version="1.0" encoding="UTF-8"?>',chunks=[],encoder=new TextEncoder();

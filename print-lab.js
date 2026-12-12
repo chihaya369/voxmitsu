@@ -213,7 +213,7 @@ const printLab=(()=>{
     const id=++serial,ref=$('mpInfo');
     busy=true;error='';update();
     try{
-      const ans=await run('pack',{plan,size,format,offset:model.offset,layer:prefs.layer,prefs},id);
+      const ans=await run('pack',{plan,size,format,lang:document.documentElement.lang,offset:model.offset,layer:prefs.layer,prefs},id);
       if(id!==serial||!ans||!ref.isConnected||!opened())return;
       if(ans.error)throw Error(ans.error);
       const suffix=format==='3mf'?'.3mf':'_STL.zip';

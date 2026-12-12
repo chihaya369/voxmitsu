@@ -147,7 +147,7 @@ const digital=(()=>{
       save.textContent='作成中…';$('axCancel').textContent='中止';$('axError').textContent='';
       try{
         const visual=['kit','glb','fbx'].includes(format);
-        const blob=await execute({...input,kind,token,format,merge:visual&&reduce.checked});
+        const blob=await execute({...input,kind,token,format,lang:document.documentElement.lang,surfaceLabel:VoxLang.t(Atelier.styles[kind][1]),merge:visual&&reduce.checked});
         if(!current())return;
         const name=format==='kit'?'VoxMitsu_'+token+'.zip':'VoxMitsu_'+size+'mm.'+format;
         saveBlob(blob,name);box.close();note('ファイルを作成しました。ダウンロード先をご確認ください。');

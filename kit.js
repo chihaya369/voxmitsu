@@ -15,7 +15,59 @@ function createKit(job,m,bytes) {
   const fill=template=>template.replace(/TOKEN|PRESET|STYLENUM|METAL|ROUGH|RENDERTYPE|QUEUE|CULLMODE|BLENDMODE/g,k=>config[k]);
   const base='Assets/'+key+'/'+key;
   const report={name:key,preset:name,unit:'cm',sizeMm:job.size,triangles:m.indices.length/2,originalTriangles:job.packed.length,vertexColor:'Color',materialCount:1};
-  const readme=[
+  const tips = {
+    en:[
+      'Longest side {mm} mm · {tri} triangles',
+      'Copy the extracted Assets/{key} folder into your project’s Assets folder.',
+      'After compilation, the Editor script creates a .mat and a .prefab beside the FBX. Place the prefab in your scene. Keep the original FBX and shader.',
+      'To run again, choose Tools > VoxMitsu > Create {token}. Existing materials and prefabs are preserved. Avoid duplicate copies of the Editor script.',
+      'If colors appear too dark, toggle sRGB conversion on the material. Enable Bloom for a neon glow.',
+      'Designed for VRChat PC worlds. Compatibility with URP and mobile has not been verified.',
+      'Open {key}.py in the Scripting text editor and choose Run Script. It imports the adjacent FBX and sets up the material.',
+      'Check Material Preview. Each run adds a new object. You can also export GLB from the studio and import it as glTF 2.0 without scripts.',
+      'Optimized meshes are for real-time viewing. For 3D printing, export STL or 3MF from the studio.'
+    ],
+    'zh-Hans':[
+      '最长边 {mm} mm · {tri} 个三角形',
+      '将解压后的 Assets/{key} 文件夹复制到项目的 Assets 文件夹中。',
+      '编译后，Editor 脚本会在 FBX 旁生成 .mat 和 .prefab。将预制体放入场景，并保留原始 FBX 和着色器。',
+      '通过 Tools > VoxMitsu > Create {token} 重新运行。不会覆盖已有的材质和预制体。请勿重复导入同一个 Editor 脚本。',
+      '如果颜色过暗，请切换材质的 sRGB 转换设置。霓虹光晕需要启用 Bloom。',
+      '适用于 VRChat 的 PC 世界。尚未验证 URP 或移动设备的兼容性。',
+      '在 Scripting 的文本编辑器中打开 {key}.py 并运行脚本。它会导入同目录的 FBX 并设置材质。',
+      '在材质预览中检查效果。每次运行都会添加一个新物体。也可直接从应用导出 GLB，以 glTF 2.0 格式导入，无需脚本。',
+      '简化模型适用于实时显示。3D 打印请使用应用导出的 STL 或 3MF。'
+    ],
+    'zh-Hant':[
+      '最長邊 {mm} mm · {tri} 個三角形',
+      '將解壓縮後的 Assets/{key} 資料夾複製到專案的 Assets 資料夾內。',
+      '編譯後，Editor 腳本會在 FBX 旁產生 .mat 和 .prefab。將 Prefab 放入場景，並保留原始 FBX 和著色器。',
+      '透過 Tools > VoxMitsu > Create {token} 重新執行。不會覆寫現有的材質和 Prefab。請勿重複匯入相同的 Editor 腳本。',
+      '若顏色過暗，請切換材質的 sRGB 轉換設定。霓虹光暈需要啟用 Bloom。',
+      '適用於 VRChat 的 PC 世界。尚未確認 URP 或行動裝置的相容性。',
+      '在 Scripting 的文字編輯器中開啟 {key}.py 並執行腳本。它會匯入同一資料夾的 FBX 並設定材質。',
+      '請在材質預覽中確認效果。每次執行都會新增物件。也可直接從應用程式匯出 GLB，並以 glTF 2.0 格式匯入，無需腳本。',
+      '簡化模型適用於即時顯示。3D 列印請使用應用程式匯出的 STL 或 3MF。'
+    ],
+    ko:[
+      '가장 긴 변 {mm} mm · 삼각형 {tri}개',
+      '압축을 푼 Assets/{key} 폴더를 프로젝트의 Assets 폴더 안에 복사하세요.',
+      '컴파일이 끝나면 Editor 스크립트가 FBX 옆에 .mat과 .prefab을 만듭니다. 프리팹을 씬에 배치하고 원본 FBX와 셰이더는 그대로 두세요.',
+      '다시 실행하려면 Tools > VoxMitsu > Create {token}을 선택하세요. 기존 머티리얼과 프리팹은 유지됩니다. 같은 Editor 스크립트를 중복으로 넣지 마세요.',
+      '색이 너무 어두우면 머티리얼의 sRGB 변환 설정을 바꾸세요. 네온 빛 번짐에는 Bloom이 필요합니다.',
+      'VRChat PC 월드용입니다. URP 및 모바일 호환성은 확인하지 않았습니다.',
+      'Scripting의 텍스트 편집기에서 {key}.py를 열고 스크립트를 실행하세요. 같은 폴더의 FBX를 불러와 머티리얼을 설정합니다.',
+      '머티리얼 미리보기에서 확인하세요. 실행할 때마다 새 오브젝트가 추가됩니다. 스크립트 없이 앱에서 GLB를 내보내 glTF 2.0으로 가져올 수도 있습니다.',
+      '최적화 모델은 실시간 표시용입니다. 3D 프린팅에는 앱에서 내보낸 STL이나 3MF를 사용하세요.'
+    ]
+  }[job.lang];
+  const values = {key,token,mm:job.size,tri:report.triangles};
+  const readme=tips ? [
+    'VoxMitsu Studio 4  /  '+key+'  /  '+(job.surfaceLabel || name),tips[0],'',
+    'Unity 2022.3 / Built-in Render Pipeline',...tips.slice(1,6),'',
+    'Blender 4.x / 5.x',...tips.slice(6,8),'',tips[8],
+    'MIT License • https://github.com/chihaya369/voxmitsu'
+  ].join('\r\n').replace(/\{(key|token|mm|tri)\}/g,(_,k)=>values[k]) : [
     'VoxMitsu Studio 4  /  '+key+'  /  '+label,
     '最大辺 '+job.size+' mm　'+report.triangles+' 三角形',
     '',

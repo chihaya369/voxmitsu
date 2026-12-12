@@ -16,7 +16,15 @@ const VoxLang = (() => {
     if (phrases.has(s)) return phrases.get(s)[language];
     for (const [pattern,row] of patterns) {
       const match = pattern.exec(s);
-      if (match) return row[language].replace(/\{(\d+)\}/g,(_,i) => {
+      if (!match) continue;
+      let template = row[language];
+      if (language === 1) {
+        template = template.replace(/\{(\d+)\} (colors|parts|blocks|faces|triangles|layers|voxels)\b/g,
+          (all,i,word) => match[1+Number(i)] === '1' ? '{'+i+'} '+word.slice(0,-1) : all);
+        if (match[5] === '1') template = template.replace('voxel have','voxel has');
+        if (match[6] === '1') template = template.replace('{5} keep','{5} keeps');
+      }
+      return template.replace(/\{(\d+)\}/g,(_,i) => {
         const value = match[1+Number(i)];
         return phrases.get(value)?.[language] ?? value;
       });
@@ -25,7 +33,7 @@ const VoxLang = (() => {
     if (s.includes('　·　')) return s.split('　·　').map(t).join('　·　');
     if (s.includes(' 色　F')) return s.split('　').map(t).join('　');
     const delta = s.indexOf('（制限なし比 ');
-    if (delta>0) return t(s.slice(0,delta))+' '+t(s.slice(delta));
+    if (delta>0) return t(s.slice(0,delta))+' '+t(s.slice(delta)).trimStart();
     if (s.startsWith('平均色差（')) return s.replace(/平均色差（OKLab × 100）|正面|右側面|上面|。元の絵.*$/g,key => phrases.get(key)?.[language] ?? key);
     if (s.includes('。 ')) return s.replace(/。 +/g,'。\n').split('\n').map(t).join(' ');
     if (s.startsWith('作成できませんでした。')) return t('作成できませんでした。')+' '+t(s.slice('作成できませんでした。'.length).trim());
