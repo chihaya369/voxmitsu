@@ -95,6 +95,7 @@ function appMenu() {
     '<button id="menuShot">'+icon('camera')+'画像を保存・共有</button>' +
     '<button id="menuHelp">'+icon('help')+'使い方</button></nav>');
   textControl();
+  $('menuSave').hidden=$('menuShot').hidden= document.body.classList.contains('creating');
   $('menuOpen').onclick = () => { $('box').close(); $('project').click(); };
   $('menuSave').onclick = () => { $('box').close(); saveProject(); };
   $('menuShot').onclick = () => { $('box').close(); captureImage(); };

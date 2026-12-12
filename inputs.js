@@ -168,7 +168,7 @@ function sourceUI(){
  let r=document.createElement('button');r.className="result";r.setAttribute("aria-label",a+"から見る");r.style.setProperty("--c",hues[i]);r.innerHTML='<canvas id="res'+i+'"></canvas><span><i class="dot"></i>'+a+'<strong id="score'+i+'">—</strong><div class="bar"><div id="bar'+i+'"></div></div></span>';r.onclick=()=>view(i+1,true);$('cards').append(r)})
 }
 function drop(b,fn){b.ondragover=e=>{e.preventDefault();b.classList.add('drag')};b.ondragleave=()=>b.classList.remove('drag');b.ondrop=e=>{e.preventDefault();b.classList.remove('drag');if(e.dataTransfer.files[0])fn(e.dataTransfer.files[0])}}
-function edit(i,type){editing=i;draft={text:["ねこ","猫","CAT"][i],color:hues[i],mode:1,level:235,stretch:true,...src[i]};if(type)draft.type=type;editUI()}
+function edit(i,type){editing=i;draft={text:["夢","空","星"][i],color:hues[i],mode:1,level:235,stretch:true,...src[i]};if(type)draft.type=type;editUI()}
 function editUI(){
  let s=draft,t=s.type;
  modal(names[editing]+"のモチーフ",'<div class="group" id="modes"></div><canvas id="editPreview"></canvas><div id="settings"></div><div id="editErr" class="warn sub"></div><div class="end"><button onclick="$(\'box\').close()">キャンセル</button><button class="primary" id="apply">適用する</button></div>');
@@ -180,6 +180,8 @@ function editUI(){
    paint(thumb,raster({type:modes[i]},48),48);
    $("modes").children[i].prepend(thumb);
  }
+ $("modes").insertAdjacentHTML("afterend",'<button id="drawNew" class="wide">手描きでつくる</button>');
+ $("drawNew").onclick=()=>creator.draw(editing,im=>{if(im)draft={...s,...im};editUI()},s.name==='手描き'&&s.type==='image'?s.image:null);
  let body=$("settings");
  if(t=="image"){
  body.innerHTML='<div class="drop" id="drop"><button class="mini" id="pick">画像を選択</button><p id="imgName"></p>PNG・JPEG・WebP をドロップ</div><div class="field"><select class="wide" id="mode"></select></div><div id="threshold"><label>しきい値　<span id="val"></span></label><input id="level" type="range" min="0" max="255"></div><label class="between check">枠いっぱいに伸縮<input id="stretch" type="checkbox"></label>';
@@ -198,6 +200,6 @@ function decode(url){return new Promise((ok,no)=>{let im=new Image();im.onload=(
 async function loadImage(file){let s=draft,url=URL.createObjectURL(file);try{
  if(!/^image\/(png|jpeg|jpg|webp|heic|heif)$/i.test(file.type)||file.size>32e6)throw Error();
  let im=await decode(url),k=Math.min(1,1024/Math.max(im.width,im.height)),c=canvas(Math.max(1,Math.round(im.width*k)));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
- s.image=c;s.name=file.name;s.mode=c.getContext('2d').getImageData(0,0,1,1).data[3]<128?0:1;s.level=235;if(s===draft&&$('box').open)editUI()
- }catch{$('editErr').textContent='画像を読み込めません。32 MB 以下の PNG・JPEG・WebP をお試しください。'}finally{URL.revokeObjectURL(url)}}
+ if(s!==draft||!$('box').open||!$('editErr')||s.type!=='image')return;s.image=c;s.name=file.name;s.mode=c.getContext('2d').getImageData(0,0,1,1).data[3]<128?0:1;s.level=235;if(s===draft&&$('box').open)editUI()
+ }catch{if(s===draft&&$('editErr'))$('editErr').textContent='画像を読み込めません。32 MB 以下の PNG・JPEG・WebP をお試しください。'}finally{URL.revokeObjectURL(url)}}
 $('upload').onchange=e=>{let f=e.target.files[0];if(f)loadImage(f);e.target.value=""};

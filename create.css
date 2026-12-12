@@ -1,0 +1,62 @@
+body:not(.creating) #creator,.creating .main,.creating header #shoot,.creating header #export,.creating header [data-i=save],.creating header [data-i=folder]{display:none}
+.creating{background:radial-gradient(ellipse at 50% 0%,#e7edff,transparent 58%),#f6f8ff;min-height:100vh}
+#creator{margin:0 auto;max-width:62rem;padding:clamp(1rem,5vh,4rem) max(1rem,env(safe-area-inset-right)) 2rem;text-align:center;overflow-wrap:anywhere}
+#creator h1{font-size:clamp(1.45rem,3vw,2.2rem);letter-spacing:.015em;line-height:1.36;margin:0 0 .55rem;color:#162653}
+#creator h1 span{display:inline-block;color:#474fce}
+#creator .intro p,#makeInfo{color:#505e78;font-size:.96rem;text-wrap:balance}
+#faceInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.75rem auto 1rem}
+#faceInputs article{background:white;padding:.8rem 1.1rem 1.1rem;border:1px solid #dde2f1;border-radius:1.1rem;box-shadow:0 6px 22px #27397a09;min-width:0;--c:var(--face)}
+#faceInputs article:is(:focus-within,.drag){border-color:var(--face)}
+#faceInputs h2{display:flex;align-items:center}
+#faceInputs .dot{background:var(--face);width:.66em;height:.66em}
+#faceInputs .clear{min-width:44px;padding:.3rem;color:#5c6684}
+#faceInputs .clear:disabled{visibility:hidden}
+.faceTile{display:grid;place-items:center;background:#f5f7fd;background:color-mix(in srgb,var(--face) 6%,white);border-radius:.85rem;color:var(--face);margin:.35rem auto 1rem;height:clamp(7rem,22vh,13rem)}
+.faceTile svg{width:6rem;height:6rem;max-width:95%;max-height:100%}
+.faceTile canvas{height:auto;width:min(90%,clamp(6rem,19vh,11rem));image-rendering:pixelated}
+.faceTools input[type=text]{width:100%;min-width:0;padding:.65rem .8rem;border:1px solid #ced6e8;border-radius:.65rem;background:white;font-size:max(16px,1rem);text-align:center}
+.faceTools input:focus{outline:2px solid var(--face)}
+.facePick{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.5rem}
+.facePick button{padding:.48rem .12rem;gap:.34rem;color:#354262;min-width:0}
+#faceInputs small{grid-column:1/-1;color:#a53237}
+.makeActions{display:grid;justify-items:center;gap:.7rem}
+#makeModel{min-width:min(100%,20rem);font-size:1.08rem;padding:.85rem 1rem;border-radius:.9rem}
+#makeModel:not(:disabled){background:linear-gradient(116deg,#425fe3,#6443dc)}
+.createLinks,#ink>div,#ink label{display:flex;justify-content:center;align-items:center;gap:.5rem;flex-wrap:wrap}
+.createLinks button{color:#424ea8;padding:.35rem .65rem}
+#createNew{margin:0 auto .65rem}
+#drawNew{margin:.5rem auto}
+#ink{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;margin-top:.75rem}
+#ink canvas{display:block;margin:auto;width:min(100%,48vh);height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair;background:white;border-radius:.65rem;box-shadow:0 0 0 1px #cbd3e8;background-image:radial-gradient(#d8dff0 1px,transparent 1px);background-size:16px 16px}
+#ink label{flex:1;min-width:5rem}#ink input[type=range]{min-width:4rem;flex:1}
+#ink input[type=color]{width:3rem}
+#ink button{flex:1 1 auto;padding:.5rem}
+@media(max-width:48em){
+  #creator{max-width:34rem;padding:1rem max(.75rem,env(safe-area-inset-right)) 2rem}
+  #creator h1{font-size:1.34rem;margin-bottom:.3rem}
+  #creator .intro p,#makeInfo,.makeActions small{font-size:.86rem}
+  #faceInputs{grid-template-columns:minmax(0,1fr);gap:.58rem;margin:.9rem 0}
+  #faceInputs article{display:grid;grid-template-columns:5.2rem minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 .75rem;padding:.7rem;align-items:center}
+  #faceInputs .between{grid-column:1;justify-content:center;min-width:0}
+  #faceInputs h2{font-size:.95rem}
+  #faceInputs .dot{display:none}
+  #faceInputs .clear:disabled{display:none}
+  #faceInputs .clear{display:flex;min-width:32px;min-height:32px;padding:0}
+  #faceInputs article .between{gap:0;flex-wrap:wrap}
+  .faceTile{height:4.3rem;width:100%;margin:.22rem 0 0;grid-row:2;grid-column:1}
+  .faceTile canvas,.faceTile svg{height:3.9rem;width:3.9rem}
+  .faceTools{grid-area:1/2/3/3;min-width:0}
+  .facePick button{font-size:.875rem}
+  #makeModel{width:100%}
+  .makeActions{gap:.55rem}
+}
+@media(max-width:22em){
+  .facePick button svg{display:none}
+  #faceInputs article{gap:0 .4rem;padding:.5rem;grid-template-columns:4.6rem minmax(0,1fr)}
+}
+.largeType #faceInputs{grid-template-columns:minmax(0,1fr);max-width:25rem}
+.largeType #faceInputs article{display:block}
+.largeType #faceInputs .between{justify-content:space-between}
+.largeType .faceTile{margin:.25rem auto .5rem}
+.largeType .facePick button{flex-wrap:wrap}
+.largeType .facePick{grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr))}

@@ -5,15 +5,16 @@
 <link rel="stylesheet" href="./adaptive.css">
 <link rel="stylesheet" href="./print-lab.css">
 <link rel="stylesheet" href="./atelier.css">
-<meta name="description" content="正面から見ると子猫、横から見ると「猫」、上から見ると「CAT」。好きな写真や文字を組み合わせて、見る方向で絵が変わる立体を作ろう。スマホで回して楽しんだり、3Dプリンターで印刷したりできます。">
+<meta name="description" content="自分の写真・文字・手描きの絵から、見る方向で絵柄が変わる立体を作れます。スマホで回して楽しんだり、3Dプリンターで印刷したりできます。">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VoxMitsu">
 <link rel="license" href="https://github.com/chihaya369/voxmitsu/blob/main/LICENSE">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="stylesheet" href="./create.css">
 </head>
-<body>
+<body class="creating">
 <noscript>VoxMitsu を使うには JavaScript を有効にしてください。</noscript>
 <header><div class="row brand"><svg viewBox="0 0 40 40"><path fill="#4265f1" d="M20 1 38 11 20 21 2 11Z"/><path fill="#203c9a" d="m2 14 8 4.5v9l8 4.5v7L2 30zM13 20l5 3v6l-5-3z"/><path fill="#02b8a9" d="m22 23 16-9v16l-16 9v-7l9-5v-3l-9 5z"/></svg><b>VoxMitsu</b><span class="tag">STUDIO</span></div>
 <div class="row actions"><button title="ホーム画面に追加" class="flat" data-i="install" onclick="installGuide()"><span class="opt" id="installLabel">ホーム画面に追加</span></button><button id="shoot" class="flat" title="画像を保存・共有" onclick="captureImage()" data-i="camera"><span class="opt">撮影</span></button>
@@ -21,10 +22,23 @@
 <button class="flat" title="プロジェクトを開く" onclick="$('project').click()" data-i="folder"><span class="opt">開く</span></button>
 <button title="プロジェクトを保存" onclick="saveProject()" data-i="save"><span class="opt">保存</span></button>
 <button class="primary" id="export" data-i="export" onclick="exportBox()">書き出し</button><button class="flat" title="メニュー" id="menuButton" data-i="menu" onclick="appMenu()" aria-haspopup="dialog"></button></div></header>
-<div class="main"><aside><button id="materialButton" aria-haspopup="dialog"><span id="materialDots" aria-hidden="true"></span>多色印刷<span id="materialState"></span></button><button id="materialCompare" hidden></button><div class="group" id="panes"></div><section id="motifs">
+<section id="creator" aria-labelledby="createTitle">
+  <div class="intro"><h1 id="createTitle">見る角度で変わる<span>立体をつくろう</span></h1>
+  <p>正面・横・上から見せたい絵や文字を入れてください。</p></div>
+  <div id="faceInputs"></div>
+  <div class="makeActions">
+    <p id="makeInfo" role="status"></p>
+    <button id="makeModel" class="primary" data-i="cube">立体をつくる</button>
+    <div class="createLinks"><button id="seeDemo" class="flat" data-i="play">作例を見る</button>
+    <button id="openWork" class="flat" data-i="folder">作品を開く</button>
+    <button id="backWork" class="flat" hidden>編集中の作品に戻る</button></div>
+    <small>画像はこの端末内で処理します。</small>
+  </div>
+</section>
+<div class="main"><aside><button id="createNew" class="wide primary" data-i="plus">新しくつくる</button><button id="materialButton" aria-haspopup="dialog"><span id="materialDots" aria-hidden="true"></span>多色印刷<span id="materialState"></span></button><button id="materialCompare" hidden></button><div class="group" id="panes"></div><section id="motifs">
 <div class="between"><h2>モチーフ</h2><button class="mini link" data-i="reset" onclick="resetAll()">作例に戻す</button></div>
 <div class="sources" id="sources"></div>
-<div class="sub">各面を選んで子猫・画像・文字を変更</div></section>
+<div class="sub">各面を選んで画像・文字・手描きの絵を変更</div></section>
 <section id="build">
 <hr><h2>造形設定</h2>
 <div class="field"><div class="between"><label for="size">最大サイズ</label><div class="row"><input id="size" type="number" min="20" max="500" value="120"><span class="unit">mm</span></div></div><input type="range" id="width" min="20" max="500" value="120"></div>
@@ -66,5 +80,6 @@
 <script src="./print-lab.js"></script>
 <script src="./kit.js"></script>
 <script src="./atelier.js"></script>
+<script src="./create.js"></script>
 <script src="./main.js"></script>
 <script src="./pwa.js"></script></body></html>

@@ -161,5 +161,5 @@ const digital=(()=>{
   return {init,restore,open,get style(){return kind},settings:()=>({kind,merge})};
 })();
 function exportBox(format){if(!$('export').disabled)digital.open(format)}
-initStudio();digital.init();printLab.init();sourceUI();buttons("res",resList,2,i=>{n=resList[i];select('res',i);generate()});buttons('views',['3D','正面','右側面','上面'],0,i=>view(i,true));sync();
+initStudio();digital.init();printLab.init();sourceUI();buttons("res",resList,2,i=>{n=resList[i];select('res',i);generate()});buttons('views',['3D','正面','右側面','上面'],0,i=>view(i,true));creator.init();
 
