@@ -9,7 +9,7 @@ document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegi
 function buttons(el,arr,sel,fn){$(el).replaceChildren(...arr.map((a,i)=>{let b=document.createElement('button');b.textContent=a;b.setAttribute("aria-pressed",String(sel===i));b.className=sel==i?'active':'';b.onclick=()=>fn(i);return b}))}
 function select(el,i){[...$(el).children].forEach((b,j)=>{if(b.classList.contains("active")!==(i===j)){b.classList.toggle("active",i===j);b.setAttribute("aria-pressed",String(i===j))}})}
 function canvas(n){let c=document.createElement('canvas');c.height=c.width=n;return c}
-function modal(title,body){if(spin){stop();schedule()}$('box').innerHTML='<div class="between"><h2 id="boxTitle">'+title+'</h2><button class="square flat" title="閉じる" onclick="$(\'box\').close()">'+icon("x")+'</button></div>'+body;if(!$("box").open)$("box").showModal();$("box").scrollTop=0}
+function modal(title,body){if(spin){stop();schedule()}$('box').classList.remove("materialDialog");$('box').innerHTML='<div class="between"><h2 id="boxTitle">'+title+'</h2><button class="square flat" title="閉じる" onclick="$(\'box\').close()">'+icon("x")+'</button></div>'+body;if(!$("box").open)$("box").showModal();$("box").scrollTop=0}
 let toastTimer;function note(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3400)}
 
 const defaults=()=>[{type:"kitten"},{type:"text",text:"猫",color:"#ffbb55",grad:true},{type:"text",text:"CAT",color:"#41e6be",grad:true}];
@@ -142,7 +142,7 @@ function raster(s,N){
  if(s.type=='image'){let v=(d[j]*3+d[j+1]*6+d[j+2])/10;
  if((s.mode==1&&Math.min(d[j],d[j+1],d[j+2])>=s.level)||(s.mode==2&&Math.max(d[j],d[j+1],d[j+2])<=s.level)||(s.mode==3&&v>s.level)||(s.mode==4&&v<s.level)){d[j+3]=0;continue}}
  let x=i%600,y=i/600|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
- let out=new Uint32Array(N*N);if(x1<x0)return out;g.putImageData(p,0,0);let a=canvas(N),b=a.getContext("2d");let w=x1-x0+1,h=y1-y0+1,fx=N,fy=N;
+ let out=new Uint32Array(N*N);if(x1<x0)return out;g.resetTransform();g.putImageData(p,0,0);let a=canvas(N),b=a.getContext("2d");let w=x1-x0+1,h=y1-y0+1,fx=N,fy=N;
  if(s.type=='image'&&!s.stretch){fx=Math.round(N*w/Math.max(w,h));fy=Math.round(N*h/Math.max(w,h))}
  b.imageSmoothingQuality='high';b.drawImage(c,x0,y0,w,h,Math.floor((N-fx)/2),Math.floor((N-fy)/2),fx,fy);
  let q=b.getImageData(0,0,N,N).data;

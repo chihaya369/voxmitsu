@@ -1,0 +1,55 @@
+/* Multi-material controls */
+#materialButton {display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.35rem .55rem;padding:.65rem .75rem;background:linear-gradient(115deg,#ecf4ff,#f4f1ff);border:1px solid #cdd9f9;color:#2e3999;width:100%;margin-bottom:.7rem;font-weight:700}
+#materialState {margin-left:auto;font-size:.8125rem;font-weight:500}
+#materialButton.printing {background:#e1fbf6;border-color:#a3e3d8;color:#09655f}
+#materialDots {display:inline-flex;padding-left:5px}
+#materialDots i {width:1.05rem;height:1.05rem;border:1.5px solid white;border-radius:50%;margin-left:-5px;box-shadow:0 1px 4px #14294925}
+#materialCompare {width:100%;margin:-.35rem 0 .5rem;color:#364abf}
+#box.materialDialog {width:min(40rem,96vw);padding:clamp(12px,3vw,24px);max-height:94vh;max-height:94dvh}
+#printLab {color:#1b2540;line-height:1.5}
+#printLab p {font-size:.875rem;margin:.55rem 0;line-height:1.6}
+.mpHeader {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.9375rem;font-weight:650;gap:.3rem;margin:.25rem 0}
+.mpHeader button {color:#3743b0;padding:.5rem;min-height:42px}
+.mpTriptych {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.mpTriptych button {color:#fff;background:radial-gradient(ellipse at center,#465792,#172143);display:grid;justify-items:center;gap:.16rem;border-radius:.85rem;padding:.6rem .2rem .35rem;border:0;min-width:0;font-size:.875rem}
+.mpTriptych button:hover {box-shadow:0 0 0 2px #8192ed}
+.mpTriptych canvas {width:min(100%,8rem);aspect-ratio:1;image-rendering:pixelated}
+.mpFields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.45rem;margin-top:.8rem}
+.mpFields label {font-size:.875rem;font-weight:600;display:grid;gap:.3rem;min-width:0}
+.mpFields select {width:100%;min-height:44px;padding:.4rem;color:#192947}
+#mpSpools {display:grid;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.mpSpool {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.25rem;padding:.32rem;border:1px solid #dbe1ed;border-radius:.8rem}
+.mpSpool label {display:flex;align-items:center;cursor:pointer;gap:.3rem;line-height:1.35;font-weight:650;font-size:.94rem;flex-wrap:wrap}
+.mpSpool small {display:block;font-weight:400;color:#566481;font-size:.78rem}
+#box .mpSpool input[type=color] {width:42px;height:44px;background:transparent;cursor:pointer;padding:0;border:0}
+.mpSpool input::-webkit-color-swatch-wrapper {padding:2px}
+.mpSpool input::-webkit-color-swatch {border:1px solid #19274c33;border-radius:.65rem}
+.mpSpool button {padding:.15rem .32rem;min-width:40px;min-height:40px;color:#404fa9;font-size:.825rem;background:#eff3fc;border:0}
+.mpSpool button[aria-pressed=true] {color:white;background:#434bba}
+#mpInfo {padding:.7rem .85rem;border-radius:.8rem;color:#095952;font-size:.9375rem;background:#e5f9f4;font-weight:600;line-height:1.6}
+#mpDetails {border-bottom:1px solid #dfe4f2;margin-bottom:.65rem}
+#mpDetails summary {padding:.75rem .15rem;cursor:pointer;font-size:.9375rem;color:#273472}
+.mpSlice {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));align-items:center;gap:.9rem;margin-block:.8rem}
+#mpSection {width:min(100%,11rem);border-radius:.7rem;background:#192442;image-rendering:pixelated;padding:.45rem;justify-self:center}
+#mpZ {width:100%;min-width:0}
+#mpSliceColors {font-weight:600;font-size:.875rem;word-break:normal}
+.mpActions {display:flex;gap:.4rem;flex-wrap:wrap}
+.mpActions button {padding:.65rem .5rem;flex:1 0 auto}
+.mpActions .primary {flex-grow:2}
+@media(max-width:50em){
+  #materialButton {margin-bottom:.55rem}
+  #box.materialDialog {padding:12px}
+  .mpFields,#mpSpools {grid-template-columns:repeat(auto-fit,minmax(min(100%,7.85rem),1fr))}
+  .mpTriptych button {font-size:.8125rem}
+  .mpSpool {padding:.2rem}
+  .mpSpool button {padding:.25rem}
+  #mpSpools .mpSpool small {font-size:.73rem}
+  .mpActions .primary {flex-basis:100%}
+}
+.largeType #printLab .mpTriptych {gap:.25rem}
+.largeType .mpTriptych button {font-size:.8rem}
+.largeType #mpSpools {grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.largeType .mpActions button {flex:1 1 10rem}
+
+
+#mpExport{background:#eef2ff;color:#313baf;border-color:#c9d1fd;width:100%;margin-top:.75rem;font-weight:650}

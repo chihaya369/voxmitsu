@@ -81,5 +81,5 @@ function build(maps,N,join,tune,feet=false,frontCost=1){
  for(let d=0;d<6;d++)if(!a[i+steps[d]])faces.push([x-bbox[0],y-bbox[1],z-bbox[2],d,rgb[d>>1]&0xffffff])
  });
  let scores=projs.map((arr,k)=>{let u=0,m=0;for(let j=0;j<S;j++){if(arr[j]||maps[k][j])u++;if(arr[j]&&maps[k][j])m++}return u?100*m/u:0});
- return {margin:stability(support,center.map(x=>x/blocks)),legs,faces,blocks,projs,scores,dim,max,initial,parts,added,fixed,ambiguous,thin,down,base}
+ return {grid:a,origin:bbox.slice(0,3),maps,margin:stability(support,center.map(x=>x/blocks)),legs,faces,blocks,projs,scores,dim,max,initial,parts,added,fixed,ambiguous,thin,down,base}
 }

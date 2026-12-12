@@ -8,7 +8,7 @@ function generate(){
  decorate();let error=!model.blocks?"共通する部分がありません。太い文字や余白の少ない画像を選んでください。":model.ambiguous?"点・辺だけで接する箇所があります。自動接続を有効にするか解像度を変えてください。":"";
  $("err").hidden=!error;$("err").textContent=error;$("export").disabled=!!error;$("qaBtn").disabled=!model.blocks;
  model.projs.forEach((a,i)=>{paint($('res'+i),a);$('score'+i).textContent=model.scores[i].toFixed(1)+'%';$('bar'+i).style.width=model.scores[i]+'%'});
- scaleUI();schedule()
+ scaleUI();printLab.refresh();schedule()
 }
 function scaleUI(){
  renderDepth();let m=model;$("width").value=size;$("size").value=size;
@@ -43,6 +43,7 @@ function pane(i){
  if(matchMedia('(max-width:760px)').matches)document.querySelector('aside').scrollTop=0
 }
 function restoreOptions(o){
+ printLab.restore(o.filaments);
  limit=limits.includes(o.limit)?o.limit:0;select("limits",limits.indexOf(limit));
  $('engrave').checked=!!o.engrave;$('strength').value=Number.isFinite(o.strength)?clip(o.strength,10,75):55
 }
@@ -97,6 +98,7 @@ function carveModel(){
  model.frontTrim=0;model.offset=null;if(!carving()||!model.blocks)return;
  let L=n+1,sum=new Float32Array(L**3),num=new Uint8Array(L**3),amp=+$("strength").value/100;
  for(let [x,y,z,d,c] of model.faces)if(d===3){
+ if(printLab.physical()&&model.unpainted)c=model.unpainted.get(x+n*(y+n*z))??c;
  let level=clip((225-((c>>16)*.3+(c>>8&255)*.6+(c&255)*.1))/190,0,1);
  for(let j of quads[3]){let p=corners[j],id=x+p[0]+L*(y+L*(z+p[2]));sum[id]+=level;num[id]++}}
  for(let i=0;i<sum.length;i++)if(num[i])sum[i]=amp*sum[i]/num[i];
@@ -124,6 +126,7 @@ function reducePalette(hist,k){
  assign(0);return new Map(entries.map(e=>[e.v,pack(seeds[e.g])]))
 }
 function decorate(){
+ model.unpainted=new Map();for(const [x,y,z,d,c] of model.faces)if(d===3)model.unpainted.set(x+n*(y+n*z),c);
  carveModel();
  let hist=new Map();for(let f of model.faces)hist.set(f[4],(hist.get(f[4])||0)+1);
  if(limit&&hist.size>limit){

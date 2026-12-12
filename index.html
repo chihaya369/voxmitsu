@@ -3,6 +3,7 @@
 <meta name="theme-color" content="#151c41"><meta name="apple-mobile-web-app-capable" content="yes"><title>VoxMitsu Studio — 三方向の錯視アート</title>
 <link rel="stylesheet" href="./studio.css">
 <link rel="stylesheet" href="./adaptive.css">
+<link rel="stylesheet" href="./print-lab.css">
 <meta name="description" content="茶白の子猫、猫、CAT。3枚の画像や文字を組み合わせ、見る方向で変わる錯視アートを作ろう。ブラウザ内で完結し、STL・3MF・FBXに書き出せます。">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VoxMitsu">
@@ -19,7 +20,7 @@
 <button class="flat" title="プロジェクトを開く" onclick="$('project').click()" data-i="folder"><span class="opt">開く</span></button>
 <button title="プロジェクトを保存" onclick="saveProject()" data-i="save"><span class="opt">保存</span></button>
 <button class="primary" id="export" data-i="export" onclick="exportBox()">書き出し</button><button class="flat" title="メニュー" id="menuButton" data-i="menu" onclick="appMenu()" aria-haspopup="dialog"></button></div></header>
-<div class="main"><aside><div class="group" id="panes"></div><section id="motifs">
+<div class="main"><aside><button id="materialButton" aria-haspopup="dialog"><span id="materialDots" aria-hidden="true"></span>多色印刷<span id="materialState"></span></button><button id="materialCompare" hidden></button><div class="group" id="panes"></div><section id="motifs">
 <div class="between"><h2>モチーフ</h2><button class="mini link" data-i="reset" onclick="resetAll()">作例に戻す</button></div>
 <div class="sources" id="sources"></div>
 <div class="sub">各面を選んで子猫・画像・文字を変更</div></section>
@@ -51,7 +52,7 @@
 <div class="foot"><div class="badge" id="stats"></div>
 <div id="hint" class="sub"></div></div>
 </div>
-<div class="bottom"><div class="between"><div class="row"><h2>投影と一致率</h2><button class="flat mini" title="一致率の計算方法" data-i="help" onclick="showHelp()"></button></div><button class="flat mini status" id="status" onclick="qaBox()"></button></div>
+<div class="bottom"><div class="between"><div class="row"><h2 id="projectionTitle">投影と一致率</h2><button class="flat mini" title="一致率の計算方法" data-i="help" onclick="showHelp()"></button></div><button class="flat mini status" id="status" onclick="qaBox()"></button></div>
 <div class="cards" id="cards"></div></div></main></div>
 <dialog id="box" aria-labelledby="boxTitle"></dialog><input type="file" accept=".json,.voxmitsu" hidden id="project"><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="upload"><div id="toast" role="status" hidden></div>
 <script src="./inputs.js"></script>
@@ -60,5 +61,7 @@
 <script src="./renderer.js"></script>
 <script src="./project.js"></script>
 <script src="./mesh.js"></script>
+<script src="./filaments.js"></script>
+<script src="./print-lab.js"></script>
 <script src="./main.js"></script>
 <script src="./pwa.js"></script></body></html>
