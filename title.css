@@ -50,6 +50,11 @@ body.inShow>header,body.inShow>#creator,body:not(.creating) #showAgain{display:n
 .showFoot span{gap:.5em}
 .showFoot svg{width:1.5em;height:1.5em}
 .showFoot i{height:1em;width:1px;background:#a3bce555}
+.studioCredit{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.15em .8em;width:fit-content;max-width:100%;min-height:44px;margin:.2rem auto 0;color:#3449ad;font:500 .875rem/1.5 system-ui,sans-serif;text-decoration:none;overflow-wrap:anywhere}
+#showcase .studioCredit{color:#cbd8f6}
+#showcase .studioCredit bdi{color:#8fede6}
+.studioCredit bdi{text-decoration:underline;text-underline-offset:.22em;text-decoration-color:currentColor}
+.studioCredit:hover,.studioCredit:focus-visible{text-decoration:underline;text-underline-offset:.22em}
 @media(max-width:58em) and (orientation:portrait),(max-width:44em){
   #showcase{padding-top:max(.9rem,env(safe-area-inset-top));padding-bottom:max(1.1rem,env(safe-area-inset-bottom));background:radial-gradient(ellipse 88% 50% at 50% 51%,rgba(var(--halo),.21),transparent),radial-gradient(ellipse 90% 60% at 98% 72%,rgba(var(--mist),.14),transparent),#070c20}
   .showBrand{font-size:.65rem;letter-spacing:.16em;gap:.45rem}

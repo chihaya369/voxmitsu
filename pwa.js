@@ -95,6 +95,7 @@ function appMenu() {
     '<button id="menuShot">'+icon('share')+'作品をシェア</button>' +
     '<button id="menuHelp">'+icon('help')+'使い方</button></nav>');
   textControl();
+  $('box').append(document.querySelector('#showcase .studioCredit').cloneNode(true));
   $('menuSave').hidden=$('menuShot').hidden= document.body.classList.contains('creating');
   $('menuOpen').onclick = () => { Works.open(); };
   $('menuSave').onclick = () => { Works.open(true); };

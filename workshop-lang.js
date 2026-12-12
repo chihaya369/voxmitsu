@@ -1,4 +1,5 @@
 const WorkshopLang = [
+["作者 ちはや","Created by Chihaya","作者 ちはや","作者 ちはや","제작 ちはや"],
 ["高精細・光沢仕上げ","HD glossy finish","高清光泽效果","高畫質亮面效果","고해상도 광택 마감"],
 ["マイ作品","My projects","我的作品","我的作品","내 작품"],
 ["立体を作成した後の変更は、このブラウザに自動保存されます。サイトデータを消すと作品も消えます。大切な作品はファイルにも保存してください。","After you create a model, changes are saved in this browser. Clearing site data also deletes projects. Save important ones to a file too.","建立立体模型后，更改会自动保存到此浏览器。清除网站数据会删除作品。重要作品请另存为文件。","建立立體模型後，變更會自動儲存在此瀏覽器。清除網站資料也會刪除作品。重要作品請另存檔案。","입체를 만든 후에는 이 브라우저에 자동 저장됩니다. 사이트 데이터를 지우면 작품도 삭제되니 중요한 작품은 파일로도 저장하세요."],
