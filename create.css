@@ -1,5 +1,17 @@
 body:not(.creating) #creator,.creating .main,.creating header #shoot,.creating header #export,.creating header [data-i=save],.creating header [data-i=folder]{display:none}
 .creating{background:radial-gradient(ellipse at 50% 0%,#e7edff,transparent 58%),#f6f8ff;min-height:100vh}
+.creating #toStart{display:none}
+#toStart,#backWork{color:#3443b6;background:#eff2ff;border-color:#d6ddff;min-height:44px;font-size:.94rem;gap:.35rem}
+#toStart:hover,#backWork:hover{background:#e0e6ff}
+#toStart{margin-right:.5rem;padding:.55rem .75rem}
+#backWork{margin-bottom:1rem;flex-direction:row-reverse}
+@media(max-width:68em){
+  body:not(.creating) header .brand{display:none}
+  #toStart{margin:0;padding:.45rem .5rem;font-size:.875rem}
+}
+@media(max-width:23.5em){
+  body:not(.creating) .actions #shoot{display:none}
+}
 #creator{margin:0 auto;max-width:62rem;padding:clamp(1rem,5vh,4rem) max(1rem,env(safe-area-inset-right)) 2rem;text-align:center;overflow-wrap:anywhere}
 #creator h1{font-size:clamp(1.45rem,3vw,2.2rem);letter-spacing:.015em;line-height:1.36;margin:0 0 .55rem;color:#162653}
 #creator h1 span{display:inline-block;color:#474fce}

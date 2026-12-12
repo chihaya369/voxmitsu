@@ -162,10 +162,19 @@ const creator=(()=>{
     $('makeModel').onclick=()=>start(false);
     $('seeDemo').onclick=()=>start(true);
     $('openWork').onclick=()=>$('project').click();
-    $('backWork').onclick=enter;
-    $('createNew').onclick=()=>{
-      stop();$('backWork').hidden=false;
-      document.body.classList.add('creating');window.scrollTo(0,0);
+    $('backWork').onclick=()=>{
+      document.body.classList.remove('creating');
+      window.scrollTo(0,0);
+      $('toStart').focus({preventScroll:true});
+      schedule();
+    };
+    $('toStart').onclick=$('createNew').onclick=()=>{
+      stop();
+      $('toast').hidden=true;
+      $('backWork').hidden=false;
+      document.body.classList.add('creating');
+      window.scrollTo(0,0);
+      $('backWork').focus({preventScroll:true});
       info();
     };
     info();

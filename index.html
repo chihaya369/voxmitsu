@@ -16,13 +16,16 @@
 </head>
 <body class="creating">
 <noscript>VoxMitsu を使うには JavaScript を有効にしてください。</noscript>
-<header><div class="row brand"><svg viewBox="0 0 40 40"><path fill="#4265f1" d="M20 1 38 11 20 21 2 11Z"/><path fill="#203c9a" d="m2 14 8 4.5v9l8 4.5v7L2 30zM13 20l5 3v6l-5-3z"/><path fill="#02b8a9" d="m22 23 16-9v16l-16 9v-7l9-5v-3l-9 5z"/></svg><b>VoxMitsu</b><span class="tag">STUDIO</span></div>
+<header>
+<button id="toStart" type="button" aria-controls="creator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>最初の画面へ</button>
+<div class="row brand"><svg viewBox="0 0 40 40"><path fill="#4265f1" d="M20 1 38 11 20 21 2 11Z"/><path fill="#203c9a" d="m2 14 8 4.5v9l8 4.5v7L2 30zM13 20l5 3v6l-5-3z"/><path fill="#02b8a9" d="m22 23 16-9v16l-16 9v-7l9-5v-3l-9 5z"/></svg><b>VoxMitsu</b><span class="tag">STUDIO</span></div>
 <div class="row actions"><button title="ホーム画面に追加" class="flat" data-i="install" onclick="installGuide()"><span class="opt" id="installLabel">ホーム画面に追加</span></button><button id="shoot" class="flat" title="画像を保存・共有" onclick="captureImage()" data-i="camera"><span class="opt">撮影</span></button>
 <button class="flat square" title="使い方" onclick="showHelp()" data-i="help"></button>
 <button class="flat" title="プロジェクトを開く" onclick="$('project').click()" data-i="folder"><span class="opt">開く</span></button>
 <button title="プロジェクトを保存" onclick="saveProject()" data-i="save"><span class="opt">保存</span></button>
 <button class="primary" id="export" data-i="export" onclick="exportBox()">書き出し</button><button class="flat" title="メニュー" id="menuButton" data-i="menu" onclick="appMenu()" aria-haspopup="dialog"></button></div></header>
 <section id="creator" aria-labelledby="createTitle">
+  <button id="backWork" type="button" data-i="next" hidden>編集中の作品に戻る</button>
   <div class="intro"><h1 id="createTitle">見る角度で変わる<span>立体をつくろう</span></h1>
   <p>正面・横・上から見せたい絵や文字を入れてください。</p></div>
   <div id="faceInputs"></div>
@@ -31,7 +34,7 @@
     <button id="makeModel" class="primary" data-i="cube">立体をつくる</button>
     <div class="createLinks"><button id="seeDemo" class="flat" data-i="play">作例を見る</button>
     <button id="openWork" class="flat" data-i="folder">作品を開く</button>
-    <button id="backWork" class="flat" hidden>編集中の作品に戻る</button></div>
+    </div>
     <small>画像はこの端末内で処理します。</small>
   </div>
 </section>
