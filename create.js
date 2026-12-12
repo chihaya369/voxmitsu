@@ -151,8 +151,8 @@ const creator=(()=>{
     const first=slots.find(s=>s.source)?.source;
     if(!demo&&(!first||$('makeModel').disabled)||!mayReplace())return;
     const inputs=art||(demo?defaults():slots.map(s=>({...s.source||first})));
-    enter();src=inputs;size=120;n=64;
-    restoreOptions({});$('feet').checked=false;$('join').checked=$('tune').checked=true;
+    enter();src=inputs;size=120;n=art?48:64;
+    restoreOptions({});$('feet').checked=false;$('join').checked=true;$('tune').checked=!art;
     sync();
     if(!demo)view(0,true);
     if(!model.blocks)note('重なる部分がありません。面を選んで絵柄を調整してください。');

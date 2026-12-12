@@ -27,7 +27,7 @@ body.inShow>header,body.inShow>#creator,body:not(.creating) #showAgain{display:n
 .showHero{display:grid;grid-template-columns:44% 56%;grid-template-rows:1fr 1fr;align-items:center;max-width:104rem;width:100%;margin:auto;min-width:0}
 .showCopy,.showActions{padding-left:3vw;position:relative;z-index:1;pointer-events:none}
 .showCopy{align-self:end;margin-bottom:1.35rem}
-#showTitle{margin:0 0 .24em;font:800 min(8.55vw,9.7rem)/1.04 "Segoe UI",Arial,sans-serif;letter-spacing:-.078em;color:#fff;text-shadow:0 0 .5em #a1d0ff22}
+#showTitle{margin:0 0 .24em;font:800 min(8.22vw,9.3rem)/1.04 "Segoe UI",Arial,sans-serif;letter-spacing:-.044em;color:#fff;text-shadow:0 0 .5em #a1d0ff22}
 #showTitle span{background:linear-gradient(110deg,#cafffc 5%,#73e8fa 35%,#919dff 75%,#d7c7ff);color:transparent;background-clip:text;-webkit-background-clip:text}
 .showCopy p{font-size:clamp(1.12rem,1.82vw,2rem);letter-spacing:.08em;text-wrap:balance;line-height:1.6;font-weight:650;color:#edf2ff}
 .showActions{align-self:start;gap:.7rem;margin-top:1.35rem}
@@ -68,6 +68,11 @@ body.inShow>header,body.inShow>#creator,body:not(.creating) #showAgain{display:n
   .showFoot{font-size:.74rem;gap:.55rem;margin-top:.65rem}
 }
 @media(max-width:23.5em){.showBrand span,#showAgain svg{display:none}#showcase #showAngles button{padding:.4em .73em}.showActions{gap:0}#showAgain{font-size:.84rem}}
+@media(max-width:23.5em) and (max-height:44em){
+  #showOrbit{height:clamp(12rem,38svh,18rem)}
+  .showActions{margin-top:.75rem}
+  .showHero{padding-top:.7rem}
+}
 @media(min-width:44.01em) and (max-height:34em) and (orientation:landscape){
   #showcase{padding-block:max(.6rem,env(safe-area-inset-top)) max(.6rem,env(safe-area-inset-bottom))}
   #showOrbit{height:clamp(12rem,calc(100svh - 10rem),23rem)}

@@ -29,7 +29,10 @@ function artwork(){
         g.beginPath();g.moveTo(50,44);g.quadraticCurveTo(49,33,41,27);g.lineWidth=2.4;g.strokeStyle='#5beff0';g.stroke();dot(41,27,2.2,'#c7fffa');
         g.restore()
       }
-      fill('M50 36 Q58 40 52 72L50 78 48 72Q42 40 50 36','#514ae3');dot(50,41,3.7,'#abfaff');
+      fill('M50 36 Q58 40 52 72L50 78 48 72Q42 40 50 36','#514ae3');
+      // The centre jewel carries the upper lobes of the heart when viewed sideways.
+      fill('M50 5 52 14 57 16 52 18 51 40 49 40 48 18 43 16 48 14Z','#75ecff');
+      dot(50,7,2.4,'#cefffc');dot(50,41,3.7,'#abfaff');
     }else if(i===1){
       const border=fill('M50 95 10 54 Q-7 31 13 12 Q32 -3 50 16 Q69 -3 87 12 Q106 31 90 54Z',gradient(0,6,65,91,'#ffce95','#ff6479','#e81d73','#9441ea'));
       g.clip(border);
@@ -222,8 +225,8 @@ function software(t,s,k){
  g.globalAlpha=1;
 }
 function initModel(){
- const N=typeof WebGL2RenderingContext==='undefined'?28:44;
- sculpt=build(sources.map(o=>rasterInput(o,N)),N,true,true,false);
+ const N=typeof WebGL2RenderingContext==='undefined'?32:48;
+ sculpt=build(sources.map(o=>rasterInput(o,N)),N,true,false,false);
  try{glDraw=renderer()}catch(e){console.warn(e.message)}
  surface.hidden=!glDraw;soft.hidden=!!glDraw;
 }
@@ -232,11 +235,13 @@ function paint(t,s){
  const unit=diam*r*(.81-.14*(extent-1)-.18*s)/sculpt.max;
  backdrop(t,s);
  (glDraw||software)(t,s,unit);
- {
+ if(dirty||!playing||t-lastGlow>=.045||t<lastGlow){
    blur.clearRect(0,0,halo.width,halo.height);blur.drawImage(glDraw?surface:soft,0,0,halo.width,halo.height);
+   lastGlow=t;
  }
  dirty=false;
 }
+let lastGlow=-1;
 
 function focusView(i){
   which=i;
@@ -281,7 +286,7 @@ function frameTitle(now){
       hold+=dt;
       if(hold>2.55)turnTo((which+1)%3,1.6);
       else{
-        const wave=Math.sin(pi*hold/2.55)**2;
+        const wave=Math.sin(pi*Math.max(0,hold-.72)/1.83)**2;
         yawT=closer(yawT,poses[which][0])+wave*.115*Math.cos(age*1.44);
         pitchT=closer(pitchT,poses[which][1])+wave*.076;
       }
@@ -319,6 +324,7 @@ function release(e){
       const arc=1.45;
       const endX=closer(fromY+vx*.15,poses[target][0]),endY=closer(fromP+vy*.15,poses[target][1]);
       aim={yaw:fromY,pitch:fromP,x:endX,y:endY,start:elapsed,seconds:arc,dx:vx,dy:vy};
+      vx=vy=hold=0;
     }
   }
   dirty=true;wake();
