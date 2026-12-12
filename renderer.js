@@ -15,6 +15,13 @@ function paintSky(){
  g.setLineDash(i===1?[1,5]:[]);g.arc(0,0,Math.max(1,r*(1+i*.085)),0,Math.PI*2);g.stroke()}
  g.restore()
 }
+// Project the whole bounding box so exported artwork stays in frame at any zoom.
+function shareScale(edge){
+ const [w,d,h]=model.dim;
+ const x=Math.abs(Math.cos(yaw)),y=Math.abs(Math.sin(yaw));
+ const horizontal=x*w+y*d,vertical=Math.abs(Math.sin(pitch))*(y*w+x*d)+Math.abs(Math.cos(pitch))*h;
+ return .93*edge/Math.max(1,horizontal,vertical);
+}
 function viewScale(w,h){
  const stacked=getComputedStyle($("stage")).display==="grid";
  let extent=Math.max(Math.abs(Math.cos(yaw))+Math.abs(Math.sin(yaw)),Math.abs(Math.cos(pitch))+Math.abs(Math.sin(pitch))*(Math.abs(Math.cos(yaw))+Math.abs(Math.sin(yaw))));
@@ -42,8 +49,8 @@ function explode(){
 }
 function refreshGPU(){if(engine)engine.upload()}
 
-function startGL(){
- const gl=gpu.getContext("webgl2",{alpha:true,antialias:true,preserveDrawingBuffer:true});
+function startGL(output=gpu){
+ const gl=output.getContext("webgl2",{alpha:true,antialias:true,preserveDrawingBuffer:true});
  if(!gl)return null;
  const vert=`#version 300 es
  precision highp float;
@@ -181,28 +188,14 @@ function startGL(){
  }
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  gl.uniform1i(form,model.form||0);
- },draw(){
- let w=scene.clientWidth,h=scene.clientHeight,scale=viewScale(w,h),r=Math.min(devicePixelRatio||1,2,2100/Math.max(w,h));
- if(gpu.width!==Math.round(w*r)||gpu.height!==Math.round(h*r)){gpu.width=Math.round(w*r);gpu.height=Math.round(h*r)}
- gl.viewport(0,0,gpu.width,gpu.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ },draw(edge=0){
+ let w=edge||scene.clientWidth,h=edge||scene.clientHeight,scale=edge?shareScale(edge):viewScale(w,h),r=edge?1:Math.min(devicePixelRatio||1,2,2100/Math.max(w,h));
+ if(output.width!==Math.round(w*r)||output.height!==Math.round(h*r)){output.width=Math.round(w*r);output.height=Math.round(h*r)}
+ gl.viewport(0,0,output.width,output.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniform2f(vp,2*scale/w,2*scale/h);gl.uniform2f(cam,yaw,pitch);gl.uniform3fv(sz,model.dim);gl.uniform1i(style,mode);gl.uniform1i(finish,digital.style);gl.uniform1f(spread,burst);
  gl.drawArraysInstanced(gl.TRIANGLES,0,6,model.faces.length)
  }}
 }
-async function captureImage(){
- stop();draw();let c=canvas(1440),g=c.getContext("2d"),drawn=engine&&model.blocks?gpu:scene;
- let gradient=g.createRadialGradient(720,680,35,720,720,950);
- gradient.addColorStop(0,mode===2?"#fff8d6":"#5263ac");gradient.addColorStop(1,mode===2?"#e99363":"#0b1025");
- g.fillStyle=gradient;g.fillRect(0,0,1440,1440);
- let k=1370/Math.min(drawn.width,drawn.height);if(mode!==2)g.drawImage(sky,(1440-sky.width*1370/Math.min(sky.width,sky.height))/2,(1440-sky.height*1370/Math.min(sky.width,sky.height))/2,sky.width*1370/Math.min(sky.width,sky.height),sky.height*1370/Math.min(sky.width,sky.height));
- g.drawImage(drawn,720-drawn.width*k/2,720-drawn.height*k/2,drawn.width*k,drawn.height*k);
- let b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return note('画像を生成できませんでした');
- let file=new File([b],'VoxMitsu.png',{type:'image/png'}),share=navigator.canShare?.({files:[file]});
- modal('作品を撮影','<img id="shot" alt="作品のプレビュー"><div class="end">'+(share?'<button id="share">共有</button>':'')+'<button class="primary" id="png">画像を保存</button></div>');
- let url=URL.createObjectURL(b);$('shot').src=url;$('box').addEventListener("close",()=>URL.revokeObjectURL(url),{once:true});
- $("png").onclick=()=>saveBlob(b,file.name);if(share)$("share").onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')saveBlob(b,file.name)}}
-}
-
 let scene=$('scene'),ctx=scene.getContext("2d"),bitmap,depth;
 // Software fallback for browsers without WebGL 2.
 function softRelief(data,depth,W,H,A,B,C,zero){
@@ -237,15 +230,15 @@ function softRelief(data,depth,W,H,A,B,C,zero){
    triangle(0,4,8,r,g,b);triangle(0,8,12,r,g,b);
  }
 }
-function renderCanvas(){
+function renderCanvas(edgeSize=0,output=scene,context=ctx){
  if(!model)return;
- let w=scene.clientWidth,h=scene.clientHeight;if(!w||!h)return;
- let ratio=dragging||spin?Math.min(1,700/Math.min(w,h)):Math.min(2,Math.max(1.35,devicePixelRatio));
+ let w=edgeSize||output.clientWidth,h=edgeSize||output.clientHeight;if(!w||!h)return;
+ let ratio=edgeSize?1:dragging||spin?Math.min(1,700/Math.min(w,h)):Math.min(2,Math.max(1.35,devicePixelRatio));
  let W=Math.round(w*ratio),H=Math.round(h*ratio);
- if(W!=scene.width||H!=scene.height||!bitmap){scene.width=W;scene.height=H;bitmap=ctx.createImageData(W,H);depth=new Float32Array(W*H)}
- ctx.clearRect(0,0,W,H);if(!model.blocks)return;
+ if(W!=output.width||H!=output.height||!bitmap||bitmap.width!==W||bitmap.height!==H){output.width=W;output.height=H;bitmap=context.createImageData(W,H);depth=new Float32Array(W*H)}
+ context.clearRect(0,0,W,H);if(!model.blocks)return;
  let sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
- let s=viewScale(w,h)*ratio;
+ let s=edgeSize?shareScale(edgeSize):viewScale(w,h)*ratio;
  let A=[cy*s,sy*sp*s,sy*cp],B=[sy*s,-cy*sp*s,-cy*cp],C=[0,-cp*s,sp];
  let zero=[0,1,2].map(k=>[W*.5,H*.50,0][k]-(model.dim[0]*A[k]+model.dim[1]*B[k]+model.dim[2]*C[k])*.5);
  let pts=corners.map(([x,y,z])=>zero.map((v,i)=>v+x*A[i]+y*B[i]+z*C[i]));
@@ -268,8 +261,8 @@ function renderCanvas(){
  let D=oz+U*a[2]+V*b[2];if(D<depth[q])continue;depth[q]=D;
  data[q]=(U<edge||V<edge||U>1-edge||V>1-edge)?grid:color
  }}}
- ctx.putImageData(bitmap,0,0);
- ctx.save();ctx.globalCompositeOperation="destination-over";ctx.translate(W*.49,H*.514+s*model.max*.56);ctx.scale(s*model.max*.58,s*model.max*.061);let shadow=ctx.createRadialGradient(0,0,0,0,0,1);shadow.addColorStop(0,"#13284d26");shadow.addColorStop(1,"#26395a00");ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ context.putImageData(bitmap,0,0);if(edgeSize)return;
+ context.save();context.globalCompositeOperation="destination-over";context.translate(W*.49,H*.514+s*model.max*.56);context.scale(s*model.max*.58,s*model.max*.061);let shadow=context.createRadialGradient(0,0,0,0,0,1);shadow.addColorStop(0,"#13284d26");shadow.addColorStop(1,"#26395a00");context.fillStyle=shadow;context.fillRect(-1,-1,2,2);context.restore()
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 function view(i,reset){stop();sparkStart=0;burst=0;select('views',i);yaw=[.48,0,Math.PI/2,0][i];pitch=[.30,0,0,Math.PI/2][i];if(reset)zoomBy(0);schedule()}

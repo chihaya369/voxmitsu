@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="./locale.css">
 <link rel="stylesheet" href="./letter.css">
 <link rel="stylesheet" href="./workshop.css">
+<link rel="stylesheet" href="./share.css">
 </head>
 <body class="creating">
 <noscript>VoxMitsu を使うには JavaScript を有効にしてください。 / Enable JavaScript to use VoxMitsu.</noscript>
@@ -59,7 +60,7 @@
 <button type="button" id="showAgain" data-i="play">タイトル</button>
 <button id="toStart" type="button" aria-controls="creator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>最初の画面へ</button>
 <div class="row brand"><svg viewBox="0 0 40 40"><path fill="#4265f1" d="M20 1 38 11 20 21 2 11Z"/><path fill="#203c9a" d="m2 14 8 4.5v9l8 4.5v7L2 30zM13 20l5 3v6l-5-3z"/><path fill="#02b8a9" d="m22 23 16-9v16l-16 9v-7l9-5v-3l-9 5z"/></svg><b>VoxMitsu</b><span class="tag">STUDIO</span></div>
-<div class="row actions"><button title="ホーム画面に追加" class="flat" data-i="install" onclick="installGuide()"><span class="opt" id="installLabel">ホーム画面に追加</span></button><button id="shoot" class="flat" title="画像を保存・共有" onclick="captureImage()" data-i="camera"><span class="opt">撮影</span></button>
+<div class="row actions"><button title="ホーム画面に追加" class="flat" data-i="install" onclick="installGuide()"><span class="opt" id="installLabel">ホーム画面に追加</span></button><button id="shoot" class="flat" title="画像を保存・共有" onclick="captureImage(1)" data-i="camera"><span class="opt">撮影</span></button>
 <button class="flat square" title="使い方" onclick="showHelp()" data-i="help"></button>
 <button class="flat" title="プロジェクトを開く" onclick="Works.open()" data-i="folder"><span class="opt">開く</span></button>
 <button title="プロジェクトを保存" onclick="Works.open(true)" data-i="save"><span class="opt">保存</span></button>
@@ -78,7 +79,7 @@
     <small>画像はこの端末内で処理します。</small>
   </div>
 </section>
-<div class="main"><aside><div class="workRow"><button id="createNew" class="primary" data-i="plus">新しくつくる</button><button id="workShelf" data-i="folder">マイ作品</button></div><small id="saveStatus" role="status"></small><button id="materialButton" aria-haspopup="dialog"><span id="materialDots" aria-hidden="true"></span>多色印刷<span id="materialState"></span></button><button id="materialCompare" hidden></button><div class="group" id="panes"></div><section id="motifs">
+<div class="main"><aside><div class="workRow"><button id="createNew" class="primary" data-i="plus">新しくつくる</button><button id="workShelf" data-i="folder">マイ作品</button><button id="shareWork" data-i="share" aria-haspopup="dialog" onclick="captureImage()">シェア</button></div><small id="saveStatus" role="status"></small><button id="materialButton" aria-haspopup="dialog"><span id="materialDots" aria-hidden="true"></span>多色印刷<span id="materialState"></span></button><button id="materialCompare" hidden></button><div class="group" id="panes"></div><section id="motifs">
 <div class="between"><h2>モチーフ</h2><button class="mini link" data-i="reset" onclick="resetAll()">作例に戻す</button></div>
 <div class="sources" id="sources"></div>
 <div class="sub">各面を選んで画像・文字・手描きの絵を変更</div></section>
@@ -138,5 +139,7 @@
 <script src="./messages.js"></script>
 <script src="./messages-more.js"></script>
 <script src="./workshop-lang.js"></script>
+<script src="./share-art.js"></script>
+<script src="./share.js"></script>
 <script src="./locale.js"></script>
 <script>Forms.init();Works.init()</script></body></html>

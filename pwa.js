@@ -92,13 +92,13 @@ function appMenu() {
     '<button id="installMenu">'+icon('install')+'<span class="installLabel">ホーム画面に追加</span></button>' +
     '<button id="menuOpen">'+icon('folder')+'プロジェクトを開く</button>' +
     '<button id="menuSave">'+icon('save')+'プロジェクトを保存</button>' +
-    '<button id="menuShot">'+icon('camera')+'画像を保存・共有</button>' +
+    '<button id="menuShot">'+icon('share')+'作品をシェア</button>' +
     '<button id="menuHelp">'+icon('help')+'使い方</button></nav>');
   textControl();
   $('menuSave').hidden=$('menuShot').hidden= document.body.classList.contains('creating');
   $('menuOpen').onclick = () => { Works.open(); };
   $('menuSave').onclick = () => { Works.open(true); };
-  $('menuShot').onclick = () => { $('box').close(); captureImage(); };
+  $('menuShot').onclick = () => { captureImage(); };
   $('menuHelp').onclick = showHelp;
   $('installMenu').onclick = installGuide;
   updateInstallUI();
