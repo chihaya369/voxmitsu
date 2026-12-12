@@ -46,7 +46,7 @@
     color:#e2dfff;background:linear-gradient(115deg,#25325d,#342e67);
     border-color:#585596;box-shadow:none
   }
-  input[type=number],input[type=text],.faceTools input[type=text],select,.digitalTools select,.axControls select,
+  input[type=number],input[type=text],.faceTools input[type=text],.saveCopy input,select,.digitalTools select,.axControls select,
   .mpFields select,#socialText,#deco input[type=color] {background:var(--field);color:var(--ink);border-color:#435477}
   ::placeholder {color:#a8b7d3;opacity:1}
   input[type=checkbox] {background:#58698b}
@@ -78,7 +78,8 @@
     background:radial-gradient(ellipse at center,rgba(var(--glow),.15),transparent 71%),
       radial-gradient(#8496ca38 .8px,transparent 1px) center/15px 15px,#080f28
   }
-  .faceTile svg {width:7.8rem;height:7.8rem;filter:drop-shadow(0 0 9px rgba(var(--glow),.26))}
+  .faceTile {grid-template: minmax(0,1fr) / minmax(0,1fr)}
+  .faceTile svg {width:min(7.8rem,100%);height:min(7.8rem,100%);filter:drop-shadow(0 0 9px rgba(var(--glow),.26))}
   .litFace {fill:currentColor}
   .dimFace {fill:#233458;stroke:currentColor;stroke-width:.035}
   .faceTools input:focus {outline-color:rgb(var(--glow))}
@@ -123,7 +124,9 @@
   }
   @media (max-width:48em) {
     #faceInputs article {border-radius:.95rem}
-    .faceTile svg {max-height:100%;max-width:100%}
+    .faceTile svg {width:min(3.9rem,100%);height:min(3.9rem,100%)}
+    :lang(ja)#createTitle span {display:block}
+    #creator h1:lang(ja) {text-wrap:wrap}
   }
 }
 @media (forced-colors:active) {
