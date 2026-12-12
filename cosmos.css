@@ -35,7 +35,7 @@
     outline:2px solid var(--blue);outline-offset:2px
   }
   button:disabled {opacity:.55}
-  button.primary,button.primary:hover,#makeModel:not(:disabled),.workRow #shareWork {
+  button.primary,button.primary:hover,#makeModel:not(:disabled) {
     color:#081934;background:linear-gradient(110deg,#9affed,#5edced);
     border-color:#affbff80;box-shadow:0 0 22px #48deff1a,inset 0 1px 1px #ffffff80
   }

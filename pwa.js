@@ -64,6 +64,9 @@ function textControl() {
   label.appendChild(select);
   $('box').firstElementChild.after(label);
 }
+function studioCredit(){
+  return document.querySelector('#showcase .studioCredit').cloneNode(true);
+}
 function installGuide() {
   const ios = '<h3>iPhone・iPad</h3><p>Safari の「共有」から「ホーム画面に追加」を選びます。「Webアプリとして開く」が表示されたらオンにして「追加」をタップします。</p>';
   const android = '<h3>Android</h3><p>Chrome のメニューから「ホーム画面に追加」を選び、「インストール」または「ショートカットを作成」を選びます。</p>';
@@ -76,6 +79,7 @@ function installGuide() {
     '<details><summary style="cursor:pointer;padding:.8rem 0">アプリの詳細</summary>' +
     '<a class="codeLink" href="' + repository + '" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a><a class="licenseLink" href="' + repository + '/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス（改造・再配布可）</a></details>');
   textControl();
+  $('box').querySelector('.appIdentity').after(studioCredit());
   updateInstallUI();
   $('installNow').onclick = async () => {
     const prompt = installRequest;
@@ -95,7 +99,7 @@ function appMenu() {
     '<button id="menuShot">'+icon('share')+'作品をシェア</button>' +
     '<button id="menuHelp">'+icon('help')+'使い方</button></nav>');
   textControl();
-  $('box').append(document.querySelector('#showcase .studioCredit').cloneNode(true));
+  $('box').append(studioCredit());
   $('menuSave').hidden=$('menuShot').hidden= document.body.classList.contains('creating');
   $('menuOpen').onclick = () => { Works.open(); };
   $('menuSave').onclick = () => { Works.open(true); };

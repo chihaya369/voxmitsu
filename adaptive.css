@@ -80,7 +80,7 @@ dialog .end {position:static;padding-bottom:max(.5rem,env(safe-area-inset-bottom
 .brand b {font-size:1.125rem}
 .brand svg {width:28px;height:28px}
 .actions {gap:4px}
-.actions button:not(#menuButton):not(#export):not(#shoot) {display:none}
+.actions button:not(#menuButton):not(#export):not(#shoot):not(#shareWork) {display:none}
 #menuButton {display:flex}
 .actions #export {font-size:.875rem;padding:.56rem .7rem}
 .actions button {padding:8px}

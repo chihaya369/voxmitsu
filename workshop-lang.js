@@ -1,4 +1,6 @@
 const WorkshopLang = [
+["3つの方向から違う絵が見える立体を、ブラウザでつくれます。","Create a sculpture in your browser that reveals a different picture from each of three angles.","在浏览器中创作从三个方向能看到不同图案的立体作品。","在瀏覽器中創作從三個方向能看到不同圖案的立體作品。","브라우저에서 세 방향마다 다른 그림이 보이는 입체 작품을 만들 수 있어요."],
+["作品ができたら、画面上部の「シェア」で画像や回転動画をSNSに送れます。","When you’re ready, tap Share at the top to send a picture or a rotating video to social media.","完成后，点按顶部的“分享”，即可将图片或旋转视频分享到社交平台。","完成後，點選頂端的「分享」，即可將圖片或旋轉影片分享到社群平台。","작품을 완성하면 화면 상단의 ‘공유’를 눌러 이미지나 회전 영상을 SNS에 보낼 수 있어요."],
 ["細い線を復元するため、解像度を変更して開きました。","Resolution adjusted to recover fine lines.","已调整分辨率以恢复细线。","已調整解析度以還原細線。","가는 선을 복원하기 위해 해상도를 조정했습니다."],
 ["絵柄が消える面があるため、解像度を維持しました。線を太くするか、解像度を上げてください。","Resolution kept because a view would disappear. Try thicker lines or a higher resolution.","有一面的图案会消失，已保留原分辨率。请加粗线条或提高分辨率。","有一面的圖案會消失，已保留原解析度。請加粗線條或提高解析度。","한 면의 그림이 사라져 기존 해상도를 유지했습니다. 선을 굵게 하거나 해상도를 높이세요."],
 ["作者 ちはや","Created by Chihaya","作者 ちはや","作者 ちはや","제작 ちはや"],

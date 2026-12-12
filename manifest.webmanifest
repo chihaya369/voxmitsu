@@ -3,7 +3,7 @@
   "name": "VoxMitsu Studio",
   "short_name": "VoxMitsu",
   "lang": "ja",
-  "description": "3方向から絵柄が変わる立体をブラウザでつくる3Dプリント用スタジオ",
+  "description": "3方向から絵柄が変わる立体をブラウザでつくる3Dプリント用スタジオ。作者 ちはや（@chihaya_369）。",
   "scope": "./",
   "start_url": "./",
   "display": "standalone",
