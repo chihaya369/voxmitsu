@@ -150,7 +150,10 @@ const digital=(()=>{
         const blob=await execute({...input,kind,token,format,lang:document.documentElement.lang,surfaceLabel:VoxLang.t(Atelier.styles[kind][1]),merge:visual&&reduce.checked});
         if(!current())return;
         const name=format==='kit'?'VoxMitsu_'+token+'.zip':'VoxMitsu_'+size+'mm.'+format;
-        saveBlob(blob,name);box.close();note('ファイルを作成しました。ダウンロード先をご確認ください。');
+        const offered=saveBlob(blob,name);
+        if(offered){
+          saving=false;controls.forEach(b=>b.disabled=false);$('axCancel').textContent='閉じる';info();
+        }else{box.close();note('ファイルを作成しました。ダウンロード先をご確認ください。')}
       }catch(e){
         if(!current())return;
         saving=false;controls.forEach(b=>b.disabled=false);$('axCancel').textContent='閉じる';

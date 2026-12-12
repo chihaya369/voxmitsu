@@ -76,6 +76,10 @@ const Works = (()=>{
           <button id="importWork">${icon('folder')}ファイルを開く</button>
           ${editing?'<button id="storeFile">'+icon('save')+'ファイルに保存</button>':''}
         </div>
+        <details class="pasteWork"><summary>作品データを貼り付けて開く</summary>
+          <textarea id="pastedProject" dir="ltr" autocomplete="off" spellcheck="false" aria-label="作品データ" rows="3"></textarea>
+          <button class="wide" id="readProject">貼り付けた作品を開く</button>
+        </details>
         <p id="workMessage" role="status"></p><div id="workGrid"></div>
       </div>`);
     const root=$('myWorks'),message=$('workMessage'),grid=$('workGrid'),name=$('copyName');
@@ -83,7 +87,9 @@ const Works = (()=>{
     if(editing){
       name.value=title;
       if(save)name.focus();
-      $('storeFile').onclick=()=>saveProject(name.value.trim()||title||'VoxMitsu');
+      $('storeFile').onclick=()=>{
+        if(!saveProject(name.value.trim()||title||'VoxMitsu'))message.textContent='ファイルを作成しました。ダウンロード先をご確認ください。';
+      };
       $('keepCopy').onclick=async e=>{
         const key=newId(),value=name.value.trim()||new Date().toLocaleString(document.documentElement.lang);
         e.target.disabled=true;
@@ -97,6 +103,14 @@ const Works = (()=>{
       };
     }
     $('importWork').onclick=()=>$('project').click();
+    $('readProject').onclick=()=>importProject(new Blob([$('pastedProject').value],{type:'application/json'}),true);
+    if(BrowserGuide.kind)BrowserGuide.link(root.querySelector('.fileActions'));
+    if(editing){
+      const backup=document.createElement('button');
+      backup.className='flat';backup.textContent='作品データをコピー';
+      backup.onclick=()=>saveProject(name.value.trim()||title||'VoxMitsu',true);
+      root.querySelector('.pasteWork').before(backup);
+    }
     function card(item){
       const tile=document.createElement('article'),open=document.createElement('button');
       open.className='workCard';

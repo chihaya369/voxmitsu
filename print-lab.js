@@ -218,8 +218,8 @@ const printLab=(()=>{
       if(id!==serial||!ans||!ref.isConnected||!opened())return;
       if(ans.error)throw Error(ans.error);
       const suffix=format==='3mf'?'.3mf':'_STL.zip';
-      saveBlob(ans.result,'VoxMitsu_'+size+'mm_'+plan.counts.filter(Boolean).length+'colors'+suffix);
-      note('ファイルを作成しました。ダウンロード先をご確認ください。');
+      const offered=saveBlob(ans.result,'VoxMitsu_'+size+'mm_'+plan.counts.filter(Boolean).length+'colors'+suffix);
+      if(!offered)note('ファイルを作成しました。ダウンロード先をご確認ください。');
     }catch(e){if(id===serial){error=e.message;note('書き出せませんでした。解像度を下げてお試しください。')}}
     finally{if(id===serial){worker=null;busy=false;update();if(error&&opened())$('mpInfo').textContent=error}}
   }

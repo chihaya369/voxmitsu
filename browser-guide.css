@@ -1,0 +1,49 @@
+/* Embedded browsers keep the same studio, with a small, optional handoff. */
+.browserNotice {
+  width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:.1rem .65rem;
+  align-items:center;justify-content:center;pointer-events:auto;
+  font:500 .86rem/1.55 system-ui,sans-serif;color:#d4deff;
+  margin:.4rem auto 0;padding:.35rem .65rem;
+  border:1px solid #8debf334;border-radius:1rem;background:#172649b8;
+}
+#creator .browserNotice{max-width:36rem;margin-top:.85rem}
+#showcase .browserNotice button,.browserNotice button,dialog .browserHelp{
+  padding:.35rem .55rem;color:#92fff2;background:#1e3b54;
+  border:1px solid #8debf353;border-radius:.8rem;min-height:44px;
+  font:650 .87rem/1.4 system-ui,sans-serif;white-space:normal;
+}
+#box .fileActions .browserHelp{flex:1 0 100%;color:#92fff2;background:#1e3b54}
+#box>.browserHelp,.browserSheet .browserHelp{width:100%;margin:.6rem 0}
+dialog.browserSheet{margin:auto;max-height:92vh;max-height:92dvh;padding:clamp(.75rem,4vw,1.4rem);overflow:auto;overflow-wrap:anywhere}
+.browserSheet h2{min-width:0;font-size:1.1rem;line-height:1.45}
+.browserSheet .square{flex-shrink:0}
+.browserSheet p,.browserSheet summary,.pasteWork summary{font-size:.92rem;line-height:1.6}
+.browserSheet [role=status]:empty{display:none}
+.browserSheet button,.pasteWork button,.browserSheet .externalLink{white-space:normal;min-height:44px;line-height:1.4}
+.browserSheet .wide,.browserSheet .externalLink,.pasteWork button{width:100%;margin-top:.55rem}
+.browserSheet .externalLink{display:flex;align-items:center;justify-content:center;text-decoration:none;
+  color:#081934;font-weight:700;border-radius:.85rem;padding:.65rem .7rem;background:#85f3e6;text-align:center}
+.browserSheet input,.browserSheet textarea,.pasteWork textarea{
+  width:100%;max-width:100%;padding:.6rem;border-radius:.7rem;font:1rem/1.5 system-ui,sans-serif;
+  background:var(--field,Canvas);color:var(--ink,CanvasText);border:1px solid var(--line,CanvasText);user-select:text
+}
+.browserSheet summary,.pasteWork summary{padding:.55rem 0;cursor:pointer;min-height:44px}
+#socialImage{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#social .socialTools{container-type:inline-size}
+@container (max-width:17rem){
+  #social .socialSwitch,#social .socialMain,#social .socialCaption{display:grid;grid-template-columns:minmax(0,1fr)}
+  #social .socialSwitch button,#social .socialMain button{width:100%;min-height:44px;white-space:normal}
+  #social .socialOptions select{min-width:0;width:100%;flex:1 1 100%}
+}
+@media(max-width:46rem){
+  .largeType #deco .decoPanel{max-height:none;overflow:visible}
+  .largeType #deco #inkTools #penTypes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .largeType .penHistory{flex-wrap:wrap}
+  .largeType .penHistory span{order:1;flex-basis:100%}
+  .largeType .decoEnd{flex-wrap:wrap}
+  .largeType .decoEnd button{flex:1 1 9rem}
+}
+@media(max-width:34rem){
+  .largeType #deco .decoTabs{position:static;flex-wrap:wrap}
+  .largeType #deco .decoTabs button{flex:1 1 8rem;white-space:normal}
+}

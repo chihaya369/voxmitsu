@@ -44,12 +44,15 @@ function captureImage(initial=0){
   const create=$('makeMovie'),cancel=$('cancelMovie'),progress=$('movieProgress');
   const labels=['正面','横','上'].map(tr),settings={format:initial,portrait:false,light:mode===2,brand:initial!==1,angle:[yaw,pitch]};
   const branding=[true,false,true];
+  const helper=typeof BrowserGuide!=='undefined'?BrowserGuide:null;
+  const download=!helper||helper.canDownload();
   const canRecord=!!(window.MediaRecorder&&frame.captureStream);
+  if(helper&&(helper.kind||!download))helper.link(root.querySelector('.socialTools'));
   const painter=ShareArt.painter();
   let revision=0,file=null,objectURL=null,session=null,render=null,disposed=false;
   const alive=()=>!disposed&&root.isConnected&&box.open;
   const controls=()=>root.querySelectorAll('#socialTypes button,.socialOptions input,.socialOptions select');
-  caption.value=tr('見る角度で絵柄が変わる立体を作りました！')+'\n#VoxMitsu\n'+tr('作成アプリ')+' https://chihaya369.github.io/voxmitsu/start.html';
+  caption.value=tr('見る角度で絵柄が変わる立体を作りました！')+'\n#VoxMitsu\n'+tr('作成アプリ')+' https://chihaya369.github.io/voxmitsu/start.html?guide=1';
   function say(message){state.textContent=message}
   let prepared='',canCopy=false;
   function prepareX(method=''){
@@ -83,19 +86,24 @@ function captureImage(initial=0){
     if(!blob?.size){say(video?'動画を作成できませんでした。画像をお試しください。':'画像を生成できませんでした');return}
     const type=video?(blob.type.includes('mp4')?'video/mp4':'video/webm'):'image/png';
     const name='VoxMitsu-'+['views','photo','spin'][settings.format]+'.'+type.split('/')[1];
-    file=new File([blob],name,{type});
+    let shareable=true;
+    try{file=new File([blob],name,{type})}
+    catch{file=blob;shareable=false}
     objectURL=URL.createObjectURL(file);
     const preview=video?movie:image;
     preview.src=objectURL;preview.hidden=false;frame.hidden=true;
-    save.disabled=false;
-    canCopy=!video&&!!(navigator.clipboard?.write&&window.ClipboardItem);
+    save.hidden=!download;save.disabled=!download;
+    try{canCopy=!video&&!!(navigator.clipboard?.write&&window.ClipboardItem)}catch{canCopy=false}
     steps.hidden=false;
     prepareX();
     let supported=false;
-    try{supported=!!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{}
+    try{supported=!!(shareable&&navigator.share&&navigator.canShare?.({files:[file]}))}catch{}
     send.hidden=!supported;send.disabled=!supported;
     save.classList.toggle('primary',!supported);
-    say(supported?'': '保存した画像や動画をSNSで選んでください。');
+    steps.hidden=!download&&!canCopy;
+    if(!video&&(!download||helper?.kind))say('保存できない場合は、プレビューを長押しして画像を保存してください。');
+    else if(!download&&!supported)say('このブラウザではファイルを保存できません。');
+    else say(supported?'': '保存した画像や動画をSNSで選んでください。');
     if(video){
       create.hidden=true;
       $('socialBuild').hidden=true;
@@ -111,7 +119,7 @@ function captureImage(initial=0){
     $('sendMedia').textContent=video?'動画を共有':'画像を共有';
     $('socialBuild').hidden=!video||!canRecord;
     $('socialSaveLabel').textContent=video?'動画を保存':'画像を保存';
-    send.hidden=!navigator.share;create.hidden=false;
+    send.hidden=!navigator.share;save.hidden=!download;create.hidden=false;
     create.disabled=true;
     root.classList.toggle('socialTall',settings.portrait);
     select('socialTypes',settings.format);
@@ -201,9 +209,13 @@ function captureImage(initial=0){
     revoke();painter.dispose();schedule();
   },{once:true});
   save.onclick=()=>{
-    if(!file)return;
-    saveBlob(file,file.name);
-    prepareX('download');
+    if(!file||!download)return;
+    try{
+      const suffix=file.type.split('/')[1];
+      saveBlob(file,file.name||'VoxMitsu.'+suffix);
+      prepareX('download');
+      if(helper?.kind)say(file.type==='image/png'?'保存できない場合は、プレビューを長押しして画像を保存してください。':'保存先にファイルがあることを確認してから閉じてください。');
+    }catch{say('このブラウザではファイルを保存できません。')}
   };
   send.onclick=async()=>{
     if(!file)return;
@@ -224,7 +236,8 @@ function captureImage(initial=0){
     }catch{
       if(!alive()||file!==current)return;
       canCopy=false;prepareX(prepared==='download'?'download':'');
-      hint.textContent='画像をコピーできませんでした。画像を保存してXで添付してください。';
+      if(!download){steps.hidden=true;say('保存できない場合は、プレビューを長押しして画像を保存してください。')}
+      else hint.textContent='画像をコピーできませんでした。画像を保存してXで添付してください。';
     }
   };
   $('copyCaption').onclick=async()=>{

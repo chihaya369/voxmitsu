@@ -1,7 +1,13 @@
 // 編集データの入出力と印刷前チェック
 "use strict";
 
-function saveBlob(blob,name){let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function saveBlob(blob,name,backup=false){
+ if(typeof BrowserGuide!=='undefined'&&!/^(image|video)\//.test(blob.type)&&BrowserGuide.offer(blob,name,backup))return true;
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);
+ try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ return false;
+}
 function packSource(s){
  const result={...s,image:s.type==='image'?s.image.toDataURL():undefined};
  for(const key of ['glyph','cut','ink'])delete result[key];
@@ -27,14 +33,17 @@ async function unpackLetter(s){
  }
 }
 function projectData(){return {version:4,form:typeof Forms==="undefined"?0:Forms.level,digital:digital.settings(),filaments:printLab.settings(),limit,engrave:carving(),strength:+$("strength").value,n,size,feet:$("feet").checked,join:$("join").checked,tune:$("tune").checked,src:src.map(packSource)}}
-function saveProject(name='VoxMitsu'){
+function saveProject(name='VoxMitsu',backup=false){
  const filename=name.replace(/[\\/:*?"<>|]/g,'_')+'.json';
- saveBlob(new Blob([JSON.stringify(projectData())],{type:'application/json'}),filename)
+ return saveBlob(new Blob([JSON.stringify(projectData())],{type:'application/json'}),filename,backup)
 }
 // The latest file or shelf selection owns the result, including slow image decodes.
 let workRequest=0;
 $("project").onchange=async e=>{
  let f=e.target.files[0];if(!f)return;e.target.value="";
+ return importProject(f);
+};
+async function importProject(f,pasted=false){
  const request=++workRequest,root=$('box').open?$('myWorks'):null;
  try{
    if(f.size>32e6)throw Error();
@@ -42,10 +51,10 @@ $("project").onchange=async e=>{
    if(request===workRequest)await loadWork(JSON.parse(text),null,root,request);
  }catch{
    if(request!==workRequest||root&&(!root.isConnected||!$('box').open))return;
-   const error="VoxMitsu のプロジェクトファイルを選択してください。";
+   const error=pasted?"作品データを最後まで貼り付けてください。":"VoxMitsu のプロジェクトファイルを選択してください。";
    if(root)$('workMessage').textContent=error;else note(error);
  }
-};
+}
 async function loadWork(o,item,root,request=++workRequest){
  const stale=()=>request!==workRequest||root&&(!root.isConnected||!$('box').open);
  if(stale())return;

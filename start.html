@@ -36,12 +36,15 @@ main{max-width:24rem;padding:1.5rem}h1{font-size:1.45rem}a{display:inline-block;
     document.getElementById('retry').textContent=boot[2];
   }
   // A first visit via an older offline cache must wait for the new controller.
-  const openStudio = () => location.replace('./?studio=creator');
+  const openStudio = () => location.replace('./?studio=creator'+(new URL(location.href).searchParams.get('guide')==='1'?'&guide=1':''));
   if (!('serviceWorker' in navigator) || location.protocol !== 'https:') {
     openStudio();
     return;
   }
-  const service = navigator.serviceWorker;
+  let service;
+  try { service = navigator.serviceWorker; }
+  catch { openStudio(); return; }
+  if (!service?.register || !service.addEventListener) { openStudio(); return; }
   let finished = false;
   function check() {
     const worker = service.controller;

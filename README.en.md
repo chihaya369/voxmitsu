@@ -40,6 +40,10 @@ Images and model generation stay in your browser. No image processing service or
 
 ## Use on a phone
 
+For long sessions, open the studio in Safari or Chrome before creating a project. In-app browsers may keep separate storage or restrict file saving. Use the [LINE external link](https://chihaya369.github.io/voxmitsu/start.html?openExternalBrowser=1) or the [link with browser guidance](https://chihaya369.github.io/voxmitsu/start.html?guide=1). The browser guide is also available in the menu and the home screen instructions.
+
+Open the destination browser first. Export your project from **My projects** and import it under **Open project**. If downloads are blocked, use **Copy project data** and **Open from pasted project data** instead. Keep the original tab open until you verify the transfer. The data includes source images and should stay private. The app URL alone does not transfer work. Copying another item replaces the clipboard contents.
+
 - Drag with one finger to rotate, pinch to zoom and double-tap to reset the view. The mobile menu offers text sizes up to 200%.
 - Choose **Add to Home Screen** for device-specific steps. Use Safari's share menu on iPhone or iPad, or Chrome's menu on Android. A bookmark also works.
 - Open the app online first. Wait for the menu to confirm offline readiness before disconnecting. Clearing site data removes the offline copy.

@@ -28,7 +28,7 @@ window.addEventListener('appinstalled', () => {
   note('ホーム画面への追加が完了しました');
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+  Promise.resolve().then(()=>navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }))
     .then(() => navigator.serviceWorker.ready)
     .then(() => { offlineReady = true; updateInstallUI(); })
     .catch(() => { offlineReady = false; updateInstallUI(); });
@@ -80,6 +80,7 @@ function installGuide() {
     '<a class="codeLink" href="' + repository + '" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a><a class="licenseLink" href="' + repository + '/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス（改造・再配布可）</a></details>');
   textControl();
   $('box').querySelector('.appIdentity').after(studioCredit());
+  if(!standalone())BrowserGuide.link($('box').querySelector('.appIdentity').parentElement);
   updateInstallUI();
   $('installNow').onclick = async () => {
     const prompt = installRequest;
@@ -99,6 +100,7 @@ function appMenu() {
     '<button id="menuShot">'+icon('share')+'作品をシェア</button>' +
     '<button id="menuHelp">'+icon('help')+'使い方</button></nav>');
   textControl();
+  if(!standalone())BrowserGuide.link($('box').querySelector('.menuList'));
   $('box').append(studioCredit());
   $('menuSave').hidden=$('menuShot').hidden= document.body.classList.contains('creating');
   $('menuOpen').onclick = () => { Works.open(); };
