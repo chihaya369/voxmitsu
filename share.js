@@ -22,18 +22,25 @@ function captureImage(initial=0){
           <button id="cancelMovie" hidden>中止</button><progress id="movieProgress" max="8" value="0" hidden></progress>
         </div>
         <div class="socialMain">
-          <button id="sendSocial" class="primary" disabled>${icon('share')}シェア</button>
+          <button id="sendSocial" class="primary" disabled>${icon('share')}<span id="sendMedia"></span></button>
           <button id="saveSocial" disabled>${icon('export')}<span id="socialSaveLabel">画像を保存</span></button>
         </div>
         <div role="status" id="socialState"></div>
         <div class="socialCaption"><label for="socialText">投稿文</label><button id="copyCaption" class="mini flat">投稿文をコピー</button></div>
         <textarea rows="3" id="socialText" maxlength="500"></textarea>
-        <button id="openPost" class="wide">Xの投稿画面を開く</button>
-        <p>画像・動画は保存してからXで添付してください。投稿文のリンクはアプリを開きます。</p>
+        <section id="xSteps" hidden aria-labelledby="xHeading">
+          <strong id="xHeading">Xに作品を添付する</strong>
+          <div class="socialMain">
+            <button id="copyArt" disabled>① 画像をコピー</button>
+            <button id="openPost" disabled>② Xを開く</button>
+          </div>
+          <p id="xHint" role="status"></p>
+        </section>
       </section>
     </div>`);
   const root=$('social'),frame=$('socialFrame'),image=$('socialImage'),movie=$('socialMovie');
   const send=$('sendSocial'),save=$('saveSocial'),state=$('socialState'),caption=$('socialText');
+  const steps=$('xSteps'),copy=$('copyArt'),openPost=$('openPost'),hint=$('xHint');
   const create=$('makeMovie'),cancel=$('cancelMovie'),progress=$('movieProgress');
   const labels=['正面','横','上'].map(tr),settings={format:initial,portrait:false,light:mode===2,brand:initial!==1,angle:[yaw,pitch]};
   const branding=[true,false,true];
@@ -42,12 +49,34 @@ function captureImage(initial=0){
   let revision=0,file=null,objectURL=null,session=null,render=null,disposed=false;
   const alive=()=>!disposed&&root.isConnected&&box.open;
   const controls=()=>root.querySelectorAll('#socialTypes button,.socialOptions input,.socialOptions select');
-  caption.value=tr('見る角度で絵柄が変わる立体を作りました！')+'\n#VoxMitsu\nhttps://chihaya369.github.io/voxmitsu/start.html';
+  caption.value=tr('見る角度で絵柄が変わる立体を作りました！')+'\n#VoxMitsu\n'+tr('作成アプリ')+' https://chihaya369.github.io/voxmitsu/start.html';
   function say(message){state.textContent=message}
+  let prepared='',canCopy=false;
+  function prepareX(method=''){
+    prepared=method;
+    openPost.disabled=!method;
+    copy.hidden=!canCopy;
+    copy.disabled=!file;
+    openPost.textContent=canCopy?'② Xを開く':'Xの投稿画面を開く';
+    const mobile=navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches;
+    if(method==='clipboard'){
+      hint.textContent=mobile?'画像をコピーしました。Xの投稿欄を長押しして貼り付け、画像を確認してください。':
+        '画像をコピーしました。Xの投稿文の末尾をクリックし、Ctrl+V（Macは⌘V）で貼り付けてください。';
+    }else if(method==='download'){
+      hint.textContent='Xの投稿欄の画像アイコンから、保存したファイルを添付してください。';
+      openPost.textContent='Xの投稿画面を開く';
+    }else if(canCopy){
+      hint.textContent='画像は自動添付されません。コピーしてから、Xの投稿欄に貼り付けてください。';
+    }else{
+      hint.textContent=file?.type==='video/webm'?'この動画はWebMです。Xで添付できない場合は画像をお使いください。':
+        '先に作品を保存し、Xの投稿欄の画像アイコンから添付してください。';
+    }
+  }
   function revoke(){
     movie.pause();movie.removeAttribute('src');movie.load();image.removeAttribute('src');
     if(objectURL)URL.revokeObjectURL(objectURL);
     objectURL=null;file=null;send.disabled=save.disabled=true;
+    steps.hidden=true;openPost.disabled=copy.disabled=true;prepared='';canCopy=false;
     movie.hidden=image.hidden=true;frame.hidden=false;
   }
   function ready(blob,video){
@@ -59,6 +88,9 @@ function captureImage(initial=0){
     const preview=video?movie:image;
     preview.src=objectURL;preview.hidden=false;frame.hidden=true;
     save.disabled=false;
+    canCopy=!video&&!!(navigator.clipboard?.write&&window.ClipboardItem);
+    steps.hidden=false;
+    prepareX();
     let supported=false;
     try{supported=!!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{}
     send.hidden=!supported;send.disabled=!supported;
@@ -76,6 +108,7 @@ function captureImage(initial=0){
     settings.portrait=$('socialRatio').value==='tall';
     settings.light=$('socialColor').value==='day';settings.brand=$('socialLogo').checked;
     const video=settings.format===2;
+    $('sendMedia').textContent=video?'動画を共有':'画像を共有';
     $('socialBuild').hidden=!video||!canRecord;
     $('socialSaveLabel').textContent=video?'動画を保存':'画像を保存';
     send.hidden=!navigator.share;create.hidden=false;
@@ -167,20 +200,41 @@ function captureImage(initial=0){
     document.removeEventListener('visibilitychange',pause);
     revoke();painter.dispose();schedule();
   },{once:true});
-  save.onclick=()=>{if(file)saveBlob(file,file.name)};
+  save.onclick=()=>{
+    if(!file)return;
+    saveBlob(file,file.name);
+    prepareX('download');
+  };
   send.onclick=async()=>{
     if(!file)return;
-    const payload={files:[file]},withText={...payload,text:caption.value};
+    // Some targets discard the attachment when both text and files are sent.
     try{
-      await navigator.share(caption.value&&navigator.canShare(withText)?withText:payload);
+      await navigator.share({files:[file]});
     }catch(e){
       if(e.name!=='AbortError')say('シェアできませんでした。ファイルを保存してSNSに添付してください。');
     }
   };
+  copy.onclick=async()=>{
+    if(!file||!canCopy||copy.disabled)return;
+    const current=file;
+    copy.disabled=openPost.disabled=true;
+    try{
+      await navigator.clipboard.write([new ClipboardItem({'image/png':current})]);
+      if(alive()&&file===current){say('');prepareX('clipboard')}
+    }catch{
+      if(!alive()||file!==current)return;
+      canCopy=false;prepareX(prepared==='download'?'download':'');
+      hint.textContent='画像をコピーできませんでした。画像を保存してXで添付してください。';
+    }
+  };
   $('copyCaption').onclick=async()=>{
+    if(prepared==='clipboard')prepareX();
     try{await navigator.clipboard.writeText(caption.value);say('投稿文をコピーしました')}
     catch{caption.focus();caption.select();say('選択した投稿文をコピーしてください。')}
   };
-  $('openPost').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(caption.value),'_blank','noopener,noreferrer');
+  openPost.onclick=()=>{
+    if(!file||!prepared||openPost.disabled)return;
+    window.open('https://x.com/intent/tweet?text='+encodeURIComponent(caption.value),'_blank','noopener,noreferrer');
+  };
   refresh();
 }

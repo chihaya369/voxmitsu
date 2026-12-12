@@ -50,6 +50,14 @@ header #shareWork:active {filter:brightness(.92)}
 #socialText{width:100%;font:1rem/1.5 system-ui,sans-serif;color:#202b4e;min-height:6rem;border:1px solid #cdd6eb;border-radius:.75rem;padding:.7rem;resize:vertical;background:#fafbff;margin-top:-.38rem}
 #socialText:focus-visible{outline:2px solid #6c76e9}
 #openPost{background:#151b2a;color:white;border-color:transparent;min-height:44px}
+#xSteps:not([hidden]){display:grid;gap:.45rem;padding:.72rem;border:1px solid var(--line);background:var(--field,Canvas);border-radius:.85rem}
+#xSteps strong{font-size:.94rem}
+#xSteps .socialMain{flex-wrap:wrap;align-items:stretch}
+#xSteps button{min-height:44px;font-size:.88rem;line-height:1.4;white-space:normal;overflow-wrap:anywhere;flex-basis:7rem}
+#copyArt,#openPost:enabled{background:#a7f6e9;color:#0c2035;border-color:#8ce9db}
+#xSteps:has(#openPost:enabled) #copyArt{background:var(--glass,Canvas);color:var(--ink,CanvasText);border-color:var(--line)}
+#social #xHint{color:var(--muted,CanvasText);font-size:.89rem}
+#xSteps:has(#openPost:enabled) #xHint{color:var(--aqua,CanvasText)}
 #social p{font-size:.85rem;margin:0;color:#586581;line-height:1.55}
 @media(max-width:46rem){
   #box:has(#social){width:min(96vw,30rem)}
