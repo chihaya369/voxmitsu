@@ -24,7 +24,7 @@ const creator=(()=>{
     el.innerHTML='<div class="between"><h2><i class="dot"></i>'+label+'</h2><button class="clear flat" aria-label="'+label+'をクリア">'+icon('x')+'</button></div>'+
       '<div class="faceTile"><canvas hidden></canvas><svg viewBox="0 0 100 100" aria-hidden="true">'+
       ['M12 28 50 48V91L12 70Z','M50 48 88 28V70L50 91Z','M12 28 50 8 88 28 50 48Z'].map((d,k)=>'<path d="'+d+'" stroke="#fff" stroke-width="3" stroke-linejoin="round" fill="'+(i===k?'currentColor':['#d4def1','#bac9e4','#e0e8f6'][k])+'"/>').join('')+'</svg></div>'+
-      '<div class="faceTools"><input type="text" maxlength="12" aria-label="'+label+'の文字" placeholder="文字を入力　例 '+['夢','空','星'][i]+'" autocomplete="off">'+
+      '<div class="faceTools"><div class="wordEntry"><input type="text" maxlength="12" aria-label="'+label+'の文字" placeholder="文字を入力　例 '+['夢','空','星'][i]+'" autocomplete="off"><button class="decoOpen" title="文字デコ" aria-label="'+label+'の文字デコ">Aa'+icon("spark")+'</button></div>'+
       '<div class="facePick"><button aria-label="'+label+'に画像を追加">'+icon('folder')+'画像</button><button aria-label="'+label+'に手描き">'+icon('edit')+'手描き</button></div></div>'+
       '<input type="file" hidden accept="image/png,image/jpeg,image/webp"><small role="status"></small>';
     $('faceInputs').append(el);
@@ -48,7 +48,15 @@ const creator=(()=>{
     }
     slot.clear=()=>{text.value='';set(null)};
     clear.onclick=slot.clear;
-    text.oninput=()=>set(text.value.trim()?{type:'text',text:text.value.trim(),color:hues[i]}:null);
+    text.oninput=()=>{
+      const current=slot.source?.type==='text'?slot.source:{type:'text',color:hues[i]};
+      const next={...current,text:text.value.trim()};
+      if(slot.source?.name==='手描き'&&!slot.source.userFile&&slot.source.type==='image'){
+        next.ink=slot.source.image;next.letter=Letters.style(next);
+      }
+      delete next.glyph;
+      set(next.text||next.ink?next:null);
+    };
     async function load(f){
       const id=++seq;
       slot.busy=true;clear.disabled=false;info();
@@ -72,7 +80,16 @@ const creator=(()=>{
     file.onchange=()=>{if(file.files[0])load(file.files[0]);file.value=''};
     drop(el,load);
     el.onpaste=e=>{const f=e.clipboardData?.files[0];if(f){e.preventDefault();load(f)}};
-    sketch.onclick=()=>draw(i,im=>{if(im)set(im)},slot.source?.name==='手描き'?slot.source.image:null);
+    function decorate(paint){
+      if(slot.busy)return;
+      letterStudio(i,slot.source,im=>{
+        if(!im)return;
+        text.value=im.type==='text'?im.text:'';
+        set(im);
+      },paint);
+    }
+    get('.decoOpen').onclick=()=>decorate(false);
+    sketch.onclick=()=>decorate(true);
     slot.clear();
     return slot;
   }
@@ -110,43 +127,6 @@ const creator=(()=>{
     choose(initial);
     return ()=>current;
   }
-  function draw(i,done,original){
-    modal(names[i]+'に手描き','<div id="ink"><canvas width="512" height="512" aria-label="指やマウスで描く"></canvas>'+
-      '<section id="inkTools"><div id="inkColors" role="group" aria-label="ペンの色"></div>'+
-      '<details><summary><span id="inkSample"></span>色を調整</summary>'+
-      '<div id="inkRGB"></div><label>カラーコード<input id="inkHex" type="text" maxlength="7" autocomplete="off" spellcheck="false"></label></details>'+
-      '<label>太さ<input id="inkWidth" aria-label="ペンの太さ" type="range" min="10" max="108" value="50"></label>'+
-      '<div><button id="undoInk">元に戻す</button><button id="clearInk">全消去</button></div>'+
-      '<div><button id="cancelInk">キャンセル</button><button id="useInk" class="primary">この絵を使う</button></div></section></div>');
-    const penColor=penPalette(hues[i]);
-    const c=$('ink').querySelector('canvas'),g=c.getContext('2d',{willReadFrequently:true}),stack=[];
-    if(original)g.drawImage(original,0,0,512,512);
-    let active=null;
-    const syncInk=()=>{
-      $('undoInk').disabled=!stack.length;
-      $('useInk').disabled=$('clearInk').disabled=!g.getImageData(0,0,512,512).data.some((v,k)=>k%4===3&&v);
-    };
-    function remember(){if(stack.length>=20)stack.shift();stack.push(g.getImageData(0,0,512,512))}
-    function pos(e){const r=c.getBoundingClientRect();return [(e.clientX-r.left)*512/r.width,(e.clientY-r.top)*512/r.height]}
-    c.onpointerdown=e=>{
-      if(active!==null||e.button!==0)return;
-      remember();active=e.pointerId;c.setPointerCapture(active);
-      const [x,y]=pos(e);
-      g.strokeStyle=g.fillStyle=penColor();
-      g.lineWidth=+$('inkWidth').value;g.lineCap='round';
-      g.beginPath();g.arc(x,y,g.lineWidth/2,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(x,y);
-    };
-    c.onpointermove=e=>{if(e.pointerId===active){const [x,y]=pos(e);g.lineTo(x,y);g.stroke();g.beginPath();g.moveTo(x,y)}};
-    c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(active===e.pointerId){active=null;syncInk()}};
-    $('undoInk').onclick=()=>{if(stack.length)g.putImageData(stack.pop(),0,0);syncInk()};
-    $('clearInk').onclick=()=>{remember();g.clearRect(0,0,512,512);syncInk()};
-    $('cancelInk').onclick=()=>{$('box').close();done(null)};
-    $('useInk').onclick=()=>{
-      const image=canvas(512);image.getContext('2d').drawImage(c,0,0);
-      $('box').close();done({type:'image',name:'手描き',userFile:false,image,mode:0,level:235,stretch:true,color:hues[i]});
-    };
-    syncInk();
-  }
   function start(demo,art){
     const first=slots.find(s=>s.source)?.source;
     if(!demo&&(!first||$('makeModel').disabled)||!mayReplace())return;
@@ -180,5 +160,5 @@ const creator=(()=>{
     };
     info();
   }
-  return {init,enter,mayReplace,draw,example:art=>start(true,art)};
+  return {init,enter,mayReplace,penPalette,example:art=>start(true,art)};
 })();

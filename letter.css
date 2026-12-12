@@ -1,0 +1,63 @@
+.wordEntry {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.34rem;align-items:stretch}
+.faceTools .wordEntry input {padding-inline:.3rem}
+.wordEntry button,#styleText {background:#f2efff;border-color:#dcd6ff;color:#5440bb}
+.wordEntry button {padding:.28rem .52rem;gap:.15rem;font-size:1.1rem;font-weight:800;letter-spacing:-.04em}
+.wordEntry button svg {width:1rem;height:1rem}
+.wordEntry button:hover,#styleText:hover {background:#e7deff}
+#styleText {margin-top:.65rem}
+#box:has(#deco){width:min(60rem,96vw);padding:clamp(.72rem,2vw,1.35rem);max-height:96vh;max-height:96dvh}
+#deco {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;margin:.75rem 0;align-items:center}
+.letter-pad{min-width:0;align-self:start}
+#letterCanvas {display:block;width:min(100%,max(11rem,calc(93dvh - 13rem)));height:auto;aspect-ratio:1;touch-action:none;margin:auto;border-radius:.9rem;
+  background-color:#f4f6ff;background-image:radial-gradient(#c7d0e9 1px,transparent 1.2px);background-size:16px 16px;
+  box-shadow:inset 0 0 0 1px #d9dff1}
+.penHistory,.decoTabs,.decoRange,.typeColors,.typeColors label,.decoEnd,#traceRow,#deco #inkTools details label {display:flex;gap:.45rem;align-items:center}
+.penHistory{margin-top:.42rem;gap:.25rem;justify-content:center}
+.penHistory button {min-width:40px;min-height:40px;padding:.2rem;font-size:1.4rem;color:#435380}
+.penHistory span {font-size:.82rem;color:#566483;text-align:center;flex:1;line-height:1.35}
+.decoPanel{max-height:max(13rem,calc(93dvh - 9.4rem));overflow:auto;overscroll-behavior:contain;min-width:0;padding:.15rem .32rem .15rem .15rem}
+.decoTabs{position:sticky;top:0;z-index:1;background:#eff2fc;border-radius:.8rem;padding:.22rem}
+.decoTabs button {flex:1;min-width:0;background:none;border-color:transparent;color:#4f5d7d;padding:.4rem .2rem}
+.decoTabs button[aria-pressed=true]{background:white;color:#4b48cf;box-shadow:0 2px 6px #3348871f}
+#deco #inkTools,#typeTools{display:grid;gap:.48rem;min-width:0;grid-template-columns:minmax(0,1fr);padding:.6rem 0 0;max-height:none;overflow:visible}
+#word {width:100%;min-width:0;text-align:center;border:1px solid #cbd4eb;border-radius:.6rem;padding:.48rem;font-size:max(16px,1rem)}
+#word:focus {outline:2px solid #6054e8}
+.decoChoices,#penTypes,#stamps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+#penTypes{grid-template-columns:repeat(4,minmax(0,1fr))}
+#stamps{grid-template-columns:repeat(6,minmax(0,1fr))}
+#deco .decoChoices button,#penTypes button,#stamps button {min-width:0;gap:.25rem;padding:.26rem .16rem;font-size:.81rem;line-height:1.3;flex-wrap:wrap}
+#deco button[aria-pressed=true]:is(.active){background:#efefff;color:#4135b3;border-color:#604ff0;box-shadow:0 0 0 1px #604ff0 inset}
+.decoChoices canvas,#stamps canvas{display:block;width:1.86rem;max-width:100%;height:auto}
+#looksList button{background:#faf8ff}
+#deco label{min-width:0;line-height:1.3;font-size:.9rem;min-height:42px}
+#deco input[type=range]{min-width:2.5rem;flex:1;width:auto}
+#deco input[type=color]{width:2.75rem;min-width:2.75rem;height:2.5rem;border:1px solid #d0d8ef;border-radius:.55rem;padding:.15rem;background:white;cursor:pointer}
+#deco input[type=color]:disabled{opacity:.25}
+#deco input[type=checkbox]{flex:none;accent-color:#5348db}
+.decoRange,.typeColors {flex-wrap:wrap}
+.typeColors {justify-content:space-between}
+#deco #inkTools details label {flex-wrap:wrap}
+#traceRow {color:#3b4695;background:#f1f3ff;padding:.4rem .75rem;border-radius:.6rem}
+.decoEnd{padding-top:.7rem;justify-content:flex-end;border-top:1px solid #e5eaf6}
+.decoEnd button {min-width:7rem;flex:0 1 auto}
+@media(max-width:46rem) and (orientation:portrait),(max-width:34rem){
+  #box:has(#deco){width:min(30rem,96vw)}
+  #deco {grid-template-columns:minmax(0,1fr);gap:.38rem;margin:.35rem 0}
+  #letterCanvas{width:min(100%,34vh);width:min(100%,34dvh)}
+  .decoPanel{max-height:max(12rem,calc(60dvh - 11rem));padding:.15rem}
+  .penHistory{margin-top:.28rem}
+  .decoEnd button{flex:1 1 auto;min-width:0;padding-inline:.5rem}
+  .decoEnd{padding-top:.5rem}
+}
+@media(max-width:23rem){
+  .wordEntry button svg{display:none}
+  .wordEntry button{padding-inline:.34rem}
+  .faceTools .wordEntry input::placeholder{font-size:.79rem}
+  .decoChoices canvas{width:1.5rem}
+}
+@media(max-height:30rem) and (orientation:landscape){
+  #deco {margin:.2rem 0;gap:.5rem}
+  #letterCanvas{width:min(100%,max(8rem,calc(94dvh - 11rem)))}
+  .decoPanel{max-height:max(9rem,calc(94dvh - 8rem))}
+  .decoEnd{padding-top:.3rem}
+}

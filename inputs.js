@@ -139,6 +139,7 @@ function raster(s,N){
 function rasterInput(s,N){
  let c=canvas(600),g=c.getContext("2d",{willReadFrequently:true});
  if(s.type==="kitten")kitten(g);else if(s.type=="kuro")kuro(g);else if(s.type=="cat")neko(g);
+ else if(s.type==="text"&&s.letter)Letters.compose(s,c);
  else if(s.type=="text"){
  let t=s.text.trim();g.font='900 150px "Arial Black","BIZ UDGothic","Meiryo",sans-serif';let m=g.measureText(t);
  let w=m.actualBoundingBoxRight+m.actualBoundingBoxLeft,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
@@ -152,12 +153,12 @@ function rasterInput(s,N){
  if((s.mode==1&&Math.min(d[j],d[j+1],d[j+2])>=s.level)||(s.mode==2&&Math.max(d[j],d[j+1],d[j+2])<=s.level)||(s.mode==3&&v>s.level)||(s.mode==4&&v<s.level)){d[j+3]=0;continue}}
  let x=i%600,y=i/600|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  let out=new Uint32Array(N*N);if(x1<x0)return out;g.resetTransform();g.putImageData(p,0,0);let a=canvas(N),b=a.getContext("2d");let w=x1-x0+1,h=y1-y0+1,fx=N,fy=N;
- if(s.type=='image'&&!s.stretch){fx=Math.round(N*w/Math.max(w,h));fy=Math.round(N*h/Math.max(w,h))}
+ if(s.type=='image'&&!s.stretch||s.type==='text'&&s.letter?.keep){fx=Math.round(N*w/Math.max(w,h));fy=Math.round(N*h/Math.max(w,h))}
  b.imageSmoothingQuality='high';b.drawImage(c,x0,y0,w,h,Math.floor((N-fx)/2),Math.floor((N-fy)/2),fx,fy);
  let q=b.getImageData(0,0,N,N).data;
  for(let i=0;i<N*N;i++){let j=i*4;if(q[j+3]<102)continue;
  let v=q[j]*65536+q[j+1]*256+q[j+2];
- if(s.type=='text'||s.type=='image'&&s.mode>=3){v=parseInt(s.color.slice(1),16);if(s.type=='text'&&s.grad){let f=(i/N|0)/(N-1),end=s.text==='CAT'&&s.color==="#20dddb"?0x2588fa:s.color==="#41e6be"?0x4964eb:s.color==="#ffbb55"?0xe44482:0xff522e;
+ if(s.type=='text'&&!s.letter||s.type=='image'&&s.mode>=3){v=parseInt(s.color.slice(1),16);if(s.type=='text'&&s.grad){let f=(i/N|0)/(N-1),end=s.text==='CAT'&&s.color==="#20dddb"?0x2588fa:s.color==="#41e6be"?0x4964eb:s.color==="#ffbb55"?0xe44482:0xff522e;
  v=[16,8,0].reduce((r,k)=>r+(Math.round((v>>k&255)*(1-f)+(end>>k&255)*f)<<k),0)}}
  out[i]=0x1000000+v}
  return out
@@ -181,7 +182,18 @@ function editUI(){
    $("modes").children[i].prepend(thumb);
  }
  $("modes").insertAdjacentHTML("afterend",'<button id="drawNew" class="wide">手描きでつくる</button>');
- $("drawNew").onclick=()=>creator.draw(editing,im=>{if(im)draft={...s,...im};editUI()},s.name==='手描き'&&s.type==='image'?s.image:null);
+ function decorate(paint){
+   letterStudio(editing,s,im=>{
+     if(im){
+       draft={...s,...im};
+       if(im.type==='image'||!im.ink)delete draft.ink;
+       if(im.type==='image'||!im.cut)delete draft.cut;
+       if(im.type==='image'){delete draft.glyph;delete draft.letter;draft.text=''}
+     }
+     editUI()
+   },paint)
+ }
+ $("drawNew").onclick=()=>decorate(true);
  let body=$("settings");
  if(t=="image"){
  body.innerHTML='<div class="drop" id="drop"><button class="mini" id="pick">画像を選択</button><p id="imgName"></p>PNG・JPEG・WebP をドロップ</div><div class="field"><select class="wide" id="mode"></select></div><div id="threshold"><label>しきい値　<span id="val"></span></label><input id="level" type="range" min="0" max="255"></div><label class="between check">枠いっぱいに伸縮<input id="stretch" type="checkbox"></label>';
@@ -189,10 +201,10 @@ function editUI(){
  modeNames.forEach((m,i)=>$("mode").add(new Option(m,i)));$("mode").value=s.mode;$("mode").onchange=e=>{s.mode=+e.target.value;s.level=[128,235,20,128,128][s.mode];editUI()};
  $("threshold").hidden=!s.mode;$('level').value=s.level;$('val').textContent=s.level;$('level').oninput=e=>{$('val').textContent=s.level=+e.target.value;preview()};$("stretch").checked=!!s.stretch;$("stretch").onchange=e=>{s.stretch=e.target.checked;preview()}
  }else if(t=="text"){
- body.innerHTML='<input class="wide" id="txt" maxlength="12" placeholder="文字を入力"><p>太めの文字を正方形に収めます。1〜3文字がおすすめです。</p><label class="between check">グラデーション<input type="checkbox" id="grad"></label>';
- $("txt").value=s.text;$("txt").oninput=e=>{s.text=e.target.value;preview()};$('grad').checked=!!s.grad;$('grad').onchange=e=>{s.grad=e.target.checked;preview()}
+ body.innerHTML='<input class="wide" id="txt" maxlength="12" placeholder="文字を入力"><button id="styleText" class="wide">文字デコ</button><p>太めの文字を正方形に収めます。1〜3文字がおすすめです。</p><label class="between check">グラデーション<input type="checkbox" id="grad"></label>';
+ $("styleText").onclick=()=>decorate(false);$("txt").value=s.text;$("txt").oninput=e=>{s.text=e.target.value;delete s.glyph;preview()};$('grad').checked=!!s.grad;$('grad').onchange=e=>{s.grad=e.target.checked;delete s.glyph;preview()}
  }
- if(t=="text"||t=="image"&&s.mode>=3){body.insertAdjacentHTML("beforeend",'<label class="between check">色<input type="color" id="color"></label>');$("color").value=s.color;$("color").oninput=e=>{s.color=e.target.value;s.grad=false;if($("grad"))$("grad").checked=false;preview()}}
+ if(t=="text"||t=="image"&&s.mode>=3){body.insertAdjacentHTML("beforeend",'<label class="between check">色<input type="color" id="color"></label>');$("color").value=s.color;$("color").oninput=e=>{s.color=e.target.value;delete s.glyph;s.grad=false;if($("grad"))$("grad").checked=false;preview()}}
  $("apply").onclick=()=>{src[editing]={...s};$("box").close();generate();view(editing+1,true)};preview()
 }
 function preview(){let a=raster(draft,n);paint($("editPreview"),a);$('apply').disabled=!a.some(Boolean);$('editErr').textContent=$('apply').disabled?'模様がありません。画像・しきい値・文字を確認してください。':''}
