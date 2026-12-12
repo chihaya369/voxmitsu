@@ -67,11 +67,18 @@ const Forms=(()=>{
     $('formInfo').hidden=level<2;
     $('formInfo').textContent=carving()?'彫り込み中は角丸加工を休止します。':'丸みは出力にも反映されます。一致率と印刷チェックは加工前の目安です。';
   }
+  function canSample(v){
+    if(src.every(s=>raster(s,v).some(Boolean)))return true;
+    $('fineValue').value=$('fineRes').value=n;
+    note('絵柄が消える面があるため、解像度を維持しました。線を太くするか、解像度を上げてください。');
+    return false;
+  }
   function init(){
     buttons('formMode',['ボクセル','フラット','角丸','スムーズ'],0,i=>{
       level=i;prepare();refreshGPU();schedule();Works.dirty();
     });
     $('realLook').onclick=()=>{
+      if(!canSample(Math.max(96,n)))return;
       level=3;n=Math.max(96,n);
       $('engrave').checked=false;
       $('surface').value='1';$('surface').dispatchEvent(new Event('change'));
@@ -82,8 +89,8 @@ const Forms=(()=>{
     $('fineValue').onchange=$('fineRes').onchange=e=>{
       const v=clip(Math.round(+e.target.value||n),16,128);
       $('fineValue').value=$('fineRes').value=v;
-      if(v!==n){n=v;select('res',resList.indexOf(n));generate()}
+      if(v!==n&&canSample(v)){n=v;select('res',resList.indexOf(n));generate()}
     };
   }
-  return {surface,prepare,init,get level(){return level},restore(k){level=[0,1,2,3].includes(k)?k:0}};
+  return {surface,prepare,canSample,init,get level(){return level},restore(k){level=[0,1,2,3].includes(k)?k:0}};
 })();

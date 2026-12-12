@@ -1,4 +1,6 @@
 const WorkshopLang = [
+["細い線を復元するため、解像度を変更して開きました。","Resolution adjusted to recover fine lines.","已调整分辨率以恢复细线。","已調整解析度以還原細線。","가는 선을 복원하기 위해 해상도를 조정했습니다."],
+["絵柄が消える面があるため、解像度を維持しました。線を太くするか、解像度を上げてください。","Resolution kept because a view would disappear. Try thicker lines or a higher resolution.","有一面的图案会消失，已保留原分辨率。请加粗线条或提高分辨率。","有一面的圖案會消失，已保留原解析度。請加粗線條或提高解析度。","한 면의 그림이 사라져 기존 해상도를 유지했습니다. 선을 굵게 하거나 해상도를 높이세요."],
 ["作者 ちはや","Created by Chihaya","作者 ちはや","作者 ちはや","제작 ちはや"],
 ["高精細・光沢仕上げ","HD glossy finish","高清光泽效果","高畫質亮面效果","고해상도 광택 마감"],
 ["マイ作品","My projects","我的作品","我的作品","내 작품"],

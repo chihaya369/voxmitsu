@@ -22,8 +22,12 @@ const creator=(()=>{
     const el=document.createElement('article'),label=names[i];
     el.style.setProperty('--face',hues[i]);
     el.innerHTML='<div class="between"><h2><i class="dot"></i>'+label+'</h2><button class="clear flat" aria-label="'+label+'をクリア">'+icon('x')+'</button></div>'+
-      '<div class="faceTile"><canvas hidden></canvas><svg viewBox="0 0 100 100" aria-hidden="true">'+
-      ['M12 28 50 48V91L12 70Z','M50 48 88 28V70L50 91Z','M12 28 50 8 88 28 50 48Z'].map((d,k)=>'<path d="'+d+'" stroke="#fff" stroke-width="3" stroke-linejoin="round" fill="'+(i===k?'currentColor':['#d4def1','#bac9e4','#e0e8f6'][k])+'"/>').join('')+'</svg></div>'+
+      '<div class="faceTile"><canvas hidden></canvas><svg viewBox="0 0 112 112" aria-hidden="true">'+
+      '<ellipse cx="56" cy="90" rx="50" ry="14" fill="none" stroke="currentColor" opacity=".26" stroke-dasharray="3 3"/>'+
+      ['matrix(13 7 0 14 17 33)','matrix(13 -7 0 14 56 54)','matrix(13 7 -13 7 56 12)'].map((matrix,k)=>
+        '<g transform="'+matrix+'" class="'+(i===k?'litFace':'dimFace')+'">'+
+        Array.from({length:9},(_,t)=>'<rect x="'+(t%3+.045)+'" y="'+(Math.floor(t/3)+.045)+'" width=".91" height=".91" rx=".08" opacity="'+(.98-.07*(t%3)-.06*Math.floor(t/3))+'"/>').join('')+'</g>'
+      ).join('')+'</svg></div>'+
       '<div class="faceTools"><div class="wordEntry"><input type="text" maxlength="12" aria-label="'+label+'の文字" placeholder="文字を入力　例 '+['夢','空','星'][i]+'" autocomplete="off"><button class="decoOpen" title="文字デコ" aria-label="'+label+'の文字デコ">Aa'+icon("spark")+'</button></div>'+
       '<div class="facePick"><button aria-label="'+label+'に画像を追加">'+icon('folder')+'画像</button><button aria-label="'+label+'に手描き">'+icon('edit')+'手描き</button></div></div>'+
       '<input type="file" hidden accept="image/png,image/jpeg,image/webp"><small role="status"></small>';

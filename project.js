@@ -41,11 +41,15 @@ async function loadWork(o,item,root){
  for(let s of o.src){if(!["kitten","kuro","cat","text","image"].includes(s.type)||s.color&&!/^#[0-9a-fA-F]{6}$/.test(s.color)||s.text!==undefined&&(typeof s.text!=='string'||s.text.length>12))throw Error();
  if(s.type=="image"){if(typeof s.image!=="string"||!s.image.startsWith('data:image/png;base64,')||typeof s.name!=="string"||![0,1,2,3,4].includes(s.mode)||!Number.isInteger(s.level))throw Error();
  let im=await decode(s.image);if(im.width>1024||im.height>1024)throw Error();s.image=canvas(im.width);s.image.height=im.height;s.image.getContext("2d").drawImage(im,0,0)}
- else delete s.image;await unpackLetter(s);if(!raster(s,o.n).some(Boolean))throw Error()}
+ else delete s.image;await unpackLetter(s)}
+ // A fine stroke may disappear when sampled on a coarse grid. Recover older
+ // drafts from their original layers, keeping the saved resolution when possible.
+ const resolution=[...new Set([o.n,64,96,128,80,48,32,16])].find(v=>o.src.every(s=>raster(s,v).some(Boolean)));
+ if(!resolution)throw Error();
  if(root&&(!root.isConnected||!$('box').open))return;
  if(!creator.mayReplace())return;
  if($('box').open)$('box').close();
- creator.enter();if(typeof Works!=='undefined')Works.begin(item);restoreOptions(o);src=o.src;$("feet").checked=!!o.feet;n=o.n;size=o.size;$("join").checked=!!o.join;$("tune").checked=!!o.tune;sync();note("プロジェクトを開きました")
+ creator.enter();if(typeof Works!=='undefined')Works.begin(item);restoreOptions(o);src=o.src;$("feet").checked=!!o.feet;n=resolution;size=o.size;$("join").checked=!!o.join;$("tune").checked=!!o.tune;sync();note(n===o.n?"プロジェクトを開きました":"細い線を復元するため、解像度を変更して開きました。")
 }
 function qaHTML(){let m=model,p=size/m.max;
  return '<div id="qa">'+[...printStats(),["外形寸法",dims()+" mm"],["接続パーツ数",m.initial+" → "+m.parts],["追加した接続 / 接触補正",m.added+" / "+m.fixed+" 個"],["点・辺だけの接触",m.ambiguous+" 箇所"],["1マス幅の細い棒状部分",m.thin+" 個"],["1マスの幅",p.toFixed(2)+" mm"],["底面以外の下向き面",m.down.toLocaleString()+" 面"],["展示用の脚",m.legs?m.legs+" 個のブロック":"なし"],["接地面積（合計）",Math.round(m.base*p*p)+" mm²"]].map(([k,v])=>'<div class="between">'+k+'<b>'+v+'</b></div>').join('')+'</div><div class="info">'+(m.parts>1?'複数パーツに分かれています。接続するには自動接続をオンにしてください。<br>':'')+(m.ambiguous?'接触補正が必要です。<br>':'')+(m.thin||p<1?'細い部分の破損に注意してください。<br>':'')+(m.down?'内部のサポートが抜けるか、スライサーの各層で確認してください。<br>':'')+'形状からの簡易判定です。実際の強度・転倒・印刷成功は保証できません。</div>'}

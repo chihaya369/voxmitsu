@@ -1,0 +1,132 @@
+/* Carry the night sky through the studio. Keep art/export pixels independent. */
+@media (forced-colors:none) {
+  :root { color-scheme:dark }
+  body {
+    --blue:#89f5ee; --line:#344268; --muted:#b5c3df; --glass:#1b2849;
+    --field:#0a122b; --sky:#090e23; --ink:#f0f5ff; --aqua:#73ede9;
+    --ring:#6684bc; --violet:#c8baff;
+    --stars:radial-gradient(1px 1px at 17px 26px,#d7faff88,transparent) 0 0/137px 151px,
+      radial-gradient(1.4px 1.4px at 48px 71px,#aecaff88,transparent) 0 0/197px 191px,
+      radial-gradient(1px 1px at 11px 15px,#c5cdff88,transparent) 0 0/73px 91px;
+    color:var(--ink);background:var(--sky);font-family:system-ui,"Yu Gothic UI",sans-serif;
+    scrollbar-color:#445782 #0d162f;
+  }
+  body.creating {
+    background:var(--stars),radial-gradient(ellipse at 27% 30%,#133261aa,transparent 54%),
+      radial-gradient(ellipse at 87% 68%,#39257199,transparent 56%),#070b1e;
+  }
+  header {background:#0a1026ed;border-color:#263356}
+  header .brand b,#creator h1 span {
+    background:linear-gradient(115deg,#acfced 5%,#7fddff 44%,#c4adff 95%);
+    background-clip:text;-webkit-background-clip:text;color:transparent
+  }
+  .brand svg path:first-child {fill:#d9feff}
+  .brand svg path:nth-child(2) {fill:#737afc}
+  .brand svg path:last-child {fill:#35efde}
+  .tag {background:#837aff24;color:var(--violet)}
+  button,.languagePicker,#toStart,#showAgain,#backWork,.fileActions button,.facePick button,
+  #workShelf,#installMenu,.codeLink,.mpSpool button,.axFormats button,.digitalTools button {
+    background:var(--glass);border-color:var(--line);color:#e7eeff
+  }
+  .flat,.link,.createLinks button,header button.flat {background:transparent;border-color:transparent;color:#c9d9f8}
+  .link,.createLinks button svg,.menuList svg,.fileActions svg,#materialCompare,#copyCaption,
+  #box .licenseLink,#box .studioCredit,.mpHeader button {color:var(--aqua)}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+    outline:2px solid var(--blue);outline-offset:2px
+  }
+  button:disabled {opacity:.55}
+  button.primary,button.primary:hover,#makeModel:not(:disabled),.workRow #shareWork {
+    color:#081934;background:linear-gradient(110deg,#9affed,#5edced);
+    border-color:#affbff80;box-shadow:0 0 22px #48deff1a,inset 0 1px 1px #ffffff80
+  }
+  button.primary:disabled {background:#253659;color:#dae4ff;box-shadow:none;border-color:#485e81;opacity:.76}
+  #makeModel {border-radius:3em}
+  #createNew,#realLook,#mpExport,#makeMovie,#optimize,#rank .pick,.wordEntry button,#styleText,
+  #materialButton,#looksList button {
+    color:#e2dfff;background:linear-gradient(115deg,#25325d,#342e67);
+    border-color:#585596;box-shadow:none
+  }
+  input[type=number],input[type=text],.faceTools input[type=text],select,.digitalTools select,.axControls select,
+  .mpFields select,#socialText,#deco input[type=color] {background:var(--field);color:var(--ink);border-color:#435477}
+  ::placeholder {color:#a8b7d3;opacity:1}
+  input[type=checkbox] {background:#58698b}
+  input[type=checkbox]:checked {background:var(--aqua)}
+  input[type=checkbox]:checked:before {background:#0d2241}
+  #deco input[type=checkbox],#movieProgress {accent-color:var(--aqua)}
+  .group,.decoTabs,.socialSwitch {background:#090f26;border-color:var(--line)}
+  .decoTabs button,.socialSwitch button,.group button {color:#bdcbea}
+  .group button.active,.stage .group button.active,button.active,#formMode button[aria-pressed=true],
+  #box #modes button.active,#deco button[aria-pressed=true].active,.axFormats button.active,
+  .decoTabs button[aria-pressed=true],.socialSwitch button[aria-pressed=true],.mpSpool button[aria-pressed=true] {
+    color:#adfff6;background:#133d50;box-shadow:inset 0 0 0 1px #50d5e47d;border-color:#5dcbd6
+  }
+  #creator h1 {color:#f5f8ff;font-weight:800;letter-spacing:.025em;text-wrap:balance}
+  #creator .intro p,#makeInfo {color:#c5d2ec}
+  #faceInputs article {
+    --glow:111,208,255;
+    border:1px solid rgba(var(--glow),.32);border-radius:1.25rem;
+    background:linear-gradient(160deg,rgba(var(--glow),.09),transparent 55%),#0f1833eb;
+    box-shadow:0 16px 42px #03061d40,inset 0 1px #ffffff0b
+  }
+  #faceInputs article:nth-child(2) {--glow:255,154,193}
+  #faceInputs article:nth-child(3) {--glow:255,216,116}
+  #faceInputs article:is(:focus-within,.drag){border-color:rgb(var(--glow));box-shadow:0 0 28px rgba(var(--glow),.15)}
+  #faceInputs .dot {background:rgb(var(--glow));box-shadow:0 0 10px rgba(var(--glow),.6)}
+  #faceInputs .clear {color:#ccdaf5}
+  .faceTile {
+    color:rgb(var(--glow));border:1px solid rgba(var(--glow),.14);
+    background:radial-gradient(ellipse at center,rgba(var(--glow),.15),transparent 71%),
+      radial-gradient(#8496ca38 .8px,transparent 1px) center/15px 15px,#080f28
+  }
+  .faceTile svg {width:7.8rem;height:7.8rem;filter:drop-shadow(0 0 9px rgba(var(--glow),.26))}
+  .litFace {fill:currentColor}
+  .dimFace {fill:#233458;stroke:currentColor;stroke-width:.035}
+  .faceTools input:focus {outline-color:rgb(var(--glow))}
+  .facePick button svg {color:rgb(var(--glow))}
+  .faceTile canvas,.source canvas,.result canvas,#editPreview,.workCard img {
+    background:radial-gradient(ellipse,#f6f7ff,#dbe3f8);border-radius:.65rem
+  }
+  .faceTile canvas {padding:.24rem}
+  aside,.bottom {background:#0e162f;border-color:var(--line)}
+  aside {background:linear-gradient(160deg,#142040,#0c122a 65%)}
+  .stage:not(.shadow) {
+    background:var(--stars),radial-gradient(ellipse at 47% 48%,#354b82 0%,#192351 44%,#080e27 78%)
+  }
+  .stage .group,.stage button,.stage .rail,.badge {background:#0a102bd9}
+  .stage .group button,.stage .rail button {background:none}
+  .stage button.active {color:#aafff4}
+  #saveStatus,.workCard small,.penHistory span,#axTip,.mpSpool small,#social p,dialog p {color:var(--muted)}
+  #qaBtn {box-shadow:none;background:#192544}
+  .bar {background:#354666}
+  #err,.warn,#faceInputs small,#workGrid .deleteWork {color:#ffb197}
+  .ok,#workMessage,#socialState {color:#83efdf}
+  dialog {
+    color:var(--ink);background:radial-gradient(ellipse at 5% 0,#1d2e56,transparent 25rem),#101931;
+    border-color:#465a86;box-shadow:0 24px 90px #020516aa,inset 0 1px #dce4ff15
+  }
+  dialog::backdrop {background:#02051ac9}
+  dialog .end {background:#101931}
+  dialog .info,.info,#axSize,#traceRow,.workCard span,#inkTools details,#mpInfo,#materialButton.printing {
+    background:#18374b;color:#b5f7f3;border-color:#437984
+  }
+  dialog .drop {background:#142244;border-color:#7088b9}
+  #printLab,#mpDetails summary,.penHistory button {color:#e0ecff}
+  #openPost {border:1px solid #60739b;background:#080f22}
+  #inkColors button:hover {background:#445478}
+  #toast {background:#202f52;border:1px solid #556898;color:var(--ink)}
+  @media (hover:hover) {
+    button:enabled:hover,.workCard:hover,.source:hover,.result:hover,#toStart:hover,#backWork:hover,
+    header .languagePicker:hover,.wordEntry button:hover,#styleText:hover,.drag {
+      color:#f7ffff;background:#253861;border-color:#728ac0
+    }
+    button.primary:enabled:hover {background:#a1fff2;color:#051934;box-shadow:0 0 25px #3ae7ee38}
+  }
+  @media (max-width:48em) {
+    #faceInputs article {border-radius:.95rem}
+    .faceTile svg {max-height:100%;max-width:100%}
+  }
+}
+@media (forced-colors:active) {
+  .litFace {fill:Highlight}
+  .dimFace {fill:Canvas;stroke:CanvasText;stroke-width:.04}
+}

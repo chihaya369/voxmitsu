@@ -97,6 +97,7 @@ async function optimize(){
  const box=$('compare'),stats=[],feet=$("feet").checked;
  for(let N of resList){
  let m=src.map(s=>raster(s,N));
+ if(m.some(a=>!a.some(Boolean))){box.value+=2;continue}
  for(let adjust of [false,true]){
  if(!box.isConnected||!$('box').open)return;
  $('finding').textContent=N+' 分割を計算中…';await new Promise(r=>setTimeout(r,30));
