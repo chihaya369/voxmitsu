@@ -2,7 +2,7 @@
 const creator=(()=>{
   const slots=[];
   let hasWork=false;
-  const mayReplace=()=>!hasWork||confirm("編集中の立体を置き換えますか？ 未保存の変更は失われます。");
+  const mayReplace=()=>!hasWork||confirm(VoxLang.t("編集中の立体を置き換えますか？ 未保存の変更は失われます。"));
   function enter(){
     if(!$('showcase').hidden)$('showGo').click();
     slots.forEach(s=>s.clear());hasWork=true;
@@ -61,7 +61,7 @@ const creator=(()=>{
         const c=canvas(Math.max(1,Math.round(k*img.width)));
         c.height=Math.max(1,Math.round(k*img.height));
         const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);
-        const source={type:'image',name:f.name,image:c,mode:g.getImageData(0,0,1,1).data[3]<128?0:1,level:235,color:hues[i],stretch:true};
+        const source={type:'image',name:f.name,userFile:true,image:c,mode:g.getImageData(0,0,1,1).data[3]<128?0:1,level:235,color:hues[i],stretch:true};
         if(source.mode&&!rasterInput(source,64).some(Boolean))source.mode=0;
         set(source);
       }catch{if(id===seq)set(null,'32 MB 以下の PNG、JPEG、WebP をお試しください。')}
@@ -143,7 +143,7 @@ const creator=(()=>{
     $('cancelInk').onclick=()=>{$('box').close();done(null)};
     $('useInk').onclick=()=>{
       const image=canvas(512);image.getContext('2d').drawImage(c,0,0);
-      $('box').close();done({type:'image',name:'手描き',image,mode:0,level:235,stretch:true,color:hues[i]});
+      $('box').close();done({type:'image',name:'手描き',userFile:false,image,mode:0,level:235,stretch:true,color:hues[i]});
     };
     syncInk();
   }

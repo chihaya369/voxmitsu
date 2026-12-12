@@ -4,7 +4,7 @@
 const resList=[32,48,64,80,96];
 let lastBuild=null;
 function generate(){
- let maps=src.map(s=>raster(s,n));maps.forEach((a,i)=>{paint($("src"+i),a);let s=src[i];$("name"+i).textContent=s.type==="kitten"?"茶白猫 ・ 作例":s.type==="kuro"?"黒猫":s.type==="cat"?"三毛猫":s.type=='text'?"文字 ・ "+s.text:s.name});
+ let maps=src.map(s=>raster(s,n));maps.forEach((a,i)=>{paint($("src"+i),a);let s=src[i];$("name"+i).toggleAttribute("data-user-file",s.type==="image"&&!!s.userFile);$("name"+i).textContent=s.type==="kitten"?"茶白猫 ・ 作例":s.type==="kuro"?"黒猫":s.type==="cat"?"三毛猫":s.type=='text'?"文字 ・ "+s.text:s.name});
  const mask=[n,$('join').checked,$('tune').checked,$('feet').checked].join('/');
  if(lastBuild&&lastBuild.mask===mask&&maps.every((map,i)=>map===lastBuild.maps[i])){
    model.projs=lastBuild.projs.map(a=>a.slice());
@@ -27,7 +27,7 @@ function scaleUI(){
 }
 function dims(){return model.dim.map((d,i)=>+((d-(i===1?(model.frontTrim||0):0))*size/model.max).toFixed(2)).join(" × ")}
 function sync(){setLook(0);select("res",resList.indexOf(n));generate();view(1,true)}
-function resetAll(){if(!confirm("現在の入力を作例に戻しますか？"))return;src=defaults();n=64;size=120;restoreOptions({});$('feet').checked=false;$("join").checked=$("tune").checked=true;sync()}
+function resetAll(){if(!confirm(VoxLang.t("現在の入力を作例に戻しますか？")))return;src=defaults();n=64;size=120;restoreOptions({});$('feet').checked=false;$("join").checked=$("tune").checked=true;sync()}
 $('size').onchange=e=>{size=clip(Math.round(+e.target.value||size),20,500);scaleUI()};$('width').oninput=e=>{size=+e.target.value;scaleUI()};$('feet').onchange=$('join').onchange=$('tune').onchange=generate;
 
 // Quads with outward winding, shared by rendering and all file formats.

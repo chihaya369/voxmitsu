@@ -271,7 +271,7 @@ aside{padding-inline:14px}
 header .row:not(.brand){gap:0}
 header button{font-size:13px;padding:8px 10px;min-height:38px;gap:4px}
 header .flat{min-width:36px;padding:7px}
-header button[title="プロジェクトを保存"]{padding:8px;background:none;border:0}
+header button[data-i=save]{padding:8px;background:none;border:0}
 #export{margin-left:4px}
 
  .main{display:flex;flex-direction:column-reverse;height:auto;min-height:0}
@@ -331,7 +331,7 @@ input[type=text],input[type=number],select{font-size:16px}
 .brand b{font-size:16px}
 header{padding-inline:6px}
 header button{padding:6px}
-header button[title="使い方"]{display:none}
+header button[data-i=help]{display:none}
 .stage .tools button{padding-inline:7px}
 .result{gap:4px;padding:5px}
 .result strong{font-size:13px}
@@ -384,7 +384,7 @@ aside{padding-top:15px}
 @media(max-width:760px){#optimize,#qaBtn{font-size:13px;display:inline-flex;width:calc(50% - 4px);height:46px;padding:6px;gap:5px}
 #qaBtn{float:right;margin-top:14px}
 .stage .rail{display:none}
-header button[title="使い方"]{display:none}
+header button[data-i=help]{display:none}
 header .row:not(.brand){gap:2px}
 #rank button{font-size:13px}
 #rank small{font-size:12px}

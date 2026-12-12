@@ -1,0 +1,29 @@
+.languagePicker {
+  display:inline-flex; align-items:center; justify-content:center; position:relative;
+  flex:none; min-height:44px; min-width:44px; gap:.32rem; padding:0 .58rem;
+  border:1px solid #d5dcef; border-radius:.84rem; color:#364689; background:#f7f9ff;
+  font:700 .84rem/1.2 system-ui,sans-serif; cursor:pointer;
+}
+.languagePicker select {
+  position:absolute; inset:0; width:100%; height:100%; padding:0; margin:0;
+  cursor:pointer; opacity:0; font-size:16px; color:CanvasText; background:Canvas;
+}
+.languagePicker:focus-within {outline:3px solid #7285ff;outline-offset:2px}
+.showMenu .languagePicker {color:#e1ecff;background:#c3d4f30a;border-color:#d3e3ff3b;border-radius:2rem}
+.showMenu .languagePicker:hover {background:#c0e4ff21}
+header .languagePicker:hover {background:#e8ecff}
+html:lang(ko) body {word-break:keep-all;overflow-wrap:anywhere}
+html:lang(en) #createTitle span,html:lang(ko) #createTitle span {margin-inline-start:.24em}
+html:lang(en) #creator h1 {text-wrap:balance}
+@media(max-width:78em){header .actions .opt{display:none}header .brand .tag{display:none}}
+@media(max-width:32em){.showBrand span{display:none}.showMenu{gap:.35rem}}
+@media(max-width:28em){body:not(.creating) header .actions #shoot{display:none}}
+@media(max-width:25em){
+  header .languagePicker span,header #showAgain svg {display:none}
+  header .languagePicker {padding:0}
+}
+@media(max-width:22em){
+  header .brand b,.showMenu .languagePicker span {display:none}
+  header #toStart svg {display:none}
+}
+.largeType header .languagePicker span{display:none}

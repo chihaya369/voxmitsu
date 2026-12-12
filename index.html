@@ -14,9 +14,10 @@
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="stylesheet" href="./create.css">
 <link rel="stylesheet" href="./title.css">
+<link rel="stylesheet" href="./locale.css">
 </head>
 <body class="creating">
-<noscript>VoxMitsu を使うには JavaScript を有効にしてください。</noscript>
+<noscript>VoxMitsu を使うには JavaScript を有効にしてください。 / Enable JavaScript to use VoxMitsu.</noscript>
 <section id="showcase" aria-labelledby="showTitle" hidden>
   <canvas id="stardust" aria-hidden="true"></canvas>
   <div class="showBar">
@@ -110,6 +111,7 @@
 <div class="bottom"><div class="between"><div class="row"><h2 id="projectionTitle">投影と一致率</h2><button class="flat mini" title="一致率の計算方法" data-i="help" onclick="showHelp()"></button></div><button class="flat mini status" id="status" onclick="qaBox()"></button></div>
 <div class="cards" id="cards"></div></div></main></div>
 <dialog id="box" aria-labelledby="boxTitle"></dialog><input type="file" accept=".json,.voxmitsu" hidden id="project"><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="upload"><div id="toast" role="status" hidden></div>
+<script src="./lang-choice.js"></script>
 <script src="./inputs.js"></script>
 <script src="./voxels.js"></script>
 <script src="./studio.js"></script>
@@ -123,4 +125,7 @@
 <script src="./create.js"></script>
 <script src="./main.js"></script>
 <script src="./pwa.js"></script>
-<script src="./title.js"></script></body></html>
+<script src="./title.js"></script>
+<script src="./messages.js"></script>
+<script src="./messages-more.js"></script>
+<script src="./locale.js"></script></body></html>

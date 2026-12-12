@@ -16,10 +16,25 @@ main{max-width:24rem;padding:1.5rem}h1{font-size:1.45rem}a{display:inline-block;
 <h1>VoxMitsu Studio</h1>
 <p id="state" role="status">制作画面を準備しています…</p>
 <a href="./start.html" id="retry" hidden>もう一度開く</a>
-<noscript>JavaScriptを有効にして開いてください。</noscript>
+<noscript>JavaScriptを有効にして開いてください。 / Enable JavaScript to use VoxMitsu.</noscript>
 </main>
+<script src="./lang-choice.js"></script>
 <script>
 (async () => {
+  const lang = typeof VoxLocale !== 'undefined' ? VoxLocale.index : 0;
+  const boot = [
+    null,
+    ['Create','Getting the studio ready…','Try again','Could not load the update. Check your connection and try again.'],
+    ['开始创作','正在准备工作室…','重试','无法获取新版本。请检查网络连接后再试。'],
+    ['開始創作','正在準備工作室…','重試','無法取得新版本。請檢查網路連線後再試。'],
+    ['만들기','작업 화면을 준비하고 있습니다…','다시 열기','새 버전을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.']
+  ][lang];
+  if (boot) {
+    document.documentElement.lang=VoxLocale.codes[lang];
+    document.title='VoxMitsu Studio | '+boot[0];
+    document.getElementById('state').textContent=boot[1];
+    document.getElementById('retry').textContent=boot[2];
+  }
   // A first visit via an older offline cache must wait for the new controller.
   const openStudio = () => location.replace('./?studio=creator');
   if (!('serviceWorker' in navigator) || location.protocol !== 'https:') {
@@ -43,7 +58,7 @@ main{max-width:24rem;padding:1.5rem}h1{font-size:1.45rem}a{display:inline-block;
   function fallback() {
     if (finished) return;
     if (!service.controller) { finished = true; openStudio(); return; }
-    document.getElementById('state').textContent='新版を取得できませんでした。接続を確認して、もう一度お試しください。';
+    document.getElementById('state').textContent=boot?boot[3]:'新版を取得できませんでした。接続を確認して、もう一度お試しください。';
     const retry = document.getElementById('retry');
     retry.href='./start.html';
     retry.hidden=false;

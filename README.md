@@ -1,5 +1,11 @@
 # VoxMitsu Studio 4.0
 
+日本語 / English / 简体中文 / 繁體中文 / 한국어
+
+ブラウザの言語に合わせて表示します。地球儀から切り替えると、このブラウザに選択を保存します。未対応言語は英語で表示します。翻訳はすべて端末内で動作します。
+
+Use the globe to switch languages at any time. Select “Browser default” to follow your browser language again.
+
 [ブラウザで開く](https://chihaya369.github.io/voxmitsu/)
 
 3枚の絵や文字を組み合わせて、正面・右側面・上面から別の形が見える立体をつくれます。
