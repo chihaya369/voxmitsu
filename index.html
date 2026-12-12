@@ -4,7 +4,8 @@
 <link rel="stylesheet" href="./studio.css">
 <link rel="stylesheet" href="./adaptive.css">
 <link rel="stylesheet" href="./print-lab.css">
-<meta name="description" content="茶白の子猫、猫、CAT。3枚の画像や文字を組み合わせ、見る方向で変わる錯視アートを作ろう。ブラウザ内で完結し、STL・3MF・FBXに書き出せます。">
+<link rel="stylesheet" href="./atelier.css">
+<meta name="description" content="茶白の子猫、猫、CAT。3枚の画像や文字を組み合わせ、見る方向で変わる錯視アートを作ろう。ブラウザ内で完結し、STL・3MF・FBX・GLBとUnity・Blender用の制作キットを出力できます。">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VoxMitsu">
 <link rel="license" href="https://github.com/chihaya369/voxmitsu/blob/main/LICENSE">
@@ -39,7 +40,7 @@
 <div id="swatches"></div></div>
 <div class="between check"><label for="engrave">正面の模様を彫る</label><input id="engrave" type="checkbox"></div>
 <div id="cutBox" hidden><label class="between">彫りの深さ <span id="cutDepth"></span></label><input id="strength" type="range" min="10" max="75" step="5" value="55"></div>
-<p class="sub">明るい部分を残して暗い部分を彫り込み、単色でも光の陰影で模様を表現します。</p></section><button id="optimize" class="wide" data-i="spark" onclick="optimize()">造形候補を比較</button><div id="err" hidden></div>
+<p class="sub">明るい部分を残して暗い部分を彫り込み、単色でも光の陰影で模様を表現します。</p><div class="digitalTools"><label>3Dの質感<select id="surface"></select></label><div><button id="quickKit">Unity・Blender</button><button id="quickGLB">GLB</button></div></div></section><button id="optimize" class="wide" data-i="spark" onclick="optimize()">造形候補を比較</button><div id="err" hidden></div>
 <button class="wide" data-i="check" onclick="qaBox()" id="qaBtn">印刷前チェック</button>
 </aside>
 <main><div class="stage" id="stage"><canvas id="sky"></canvas><canvas id="gpu"></canvas><canvas id="scene" aria-label="3Dモデルのプレビュー"></canvas>
@@ -63,5 +64,7 @@
 <script src="./mesh.js"></script>
 <script src="./filaments.js"></script>
 <script src="./print-lab.js"></script>
+<script src="./kit.js"></script>
+<script src="./atelier.js"></script>
 <script src="./main.js"></script>
 <script src="./pwa.js"></script></body></html>

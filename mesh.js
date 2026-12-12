@@ -13,8 +13,8 @@ function mesh(){
 function stl(m){
  let {verts:v,indices:q}=m,buf=new ArrayBuffer(84+q.length*25),b=new DataView(buf);b.setUint32(80,q.length/2,true);let t=84;
  function f(x){b.setFloat32(t,x,true);t+=4}
- for(let k=0;k<q.length;k+=4){let d=model.faces[k/4][3];for(let j=0;j<2;j++){
- if(carving()) {let norm=normal(v,q[k],q[k+j+1],q[k+j+2]);for(let x of norm)f(x)}else for(let i=0;i<3;i++)f(i==(d>>1)?(d%2?-1:1):0);
+ for(let k=0;k<q.length;k+=4){let d=m.dirs?m.dirs[k/4]:model.faces[k/4][3];for(let j=0;j<2;j++){
+ if(m.faceNormals){let a=q[k]*3,u=q[k+j+1]*3,w=q[k+j+2]*3,x=v[u]-v[a],y=v[u+1]-v[a+1],z=v[u+2]-v[a+2],X=v[w]-v[a],Y=v[w+1]-v[a+1],Z=v[w+2]-v[a+2],nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X,l=Math.hypot(nx,ny,nz)||1;f(nx/l);f(ny/l);f(nz/l)}else if(carving()) {let norm=normal(v,q[k],q[k+j+1],q[k+j+2]);for(let x of norm)f(x)}else for(let i=0;i<3;i++)f(i==(d>>1)?(d%2?-1:1):0);
  for(let u=0;u<3;u++){let r=3*q[k+(u?u+j:0)];f(v[r]);f(v[r+1]);f(v[r+2])}t+=2
  }}
  return new Blob([buf],{type:'model/stl'})
@@ -52,9 +52,9 @@ function threeMF(m){
 // FBX 7.4 binary. Centimetres, Z up, polygon corner colours.
 function fbx(m){
  let {verts:v,indices:q,colors:c}=m;
- let vertices=Float64Array.from(v,(x,i)=>(x-(i%3==2?0:model.dim[i%3]*size/model.max/2))/10),polys=Int32Array.from(q,(x,i)=>i%4==3?-x-1:x);
+ let vertices=Float64Array.from(v,(x,i)=>(x-(i%3==2?0:(m.dim?m.dim[i%3]*m.step:model.dim[i%3]*size/model.max)/2))/10),polys=Int32Array.from(q,(x,i)=>i%4==3?-x-1:x);
  let colors=new Float64Array(q.length*4),normals=new Float64Array(q.length*3);
- for(let i=0;i<q.length;i++){let d=model.faces[i>>2][3],rgb=c[i>>2];if(carving()){let k=i&~3;normals.set(normal(v,q[k],q[k+1],q[k+3]),3*i)}else normals[3*i+(d>>1)]=d%2?-1:1;
+ for(let i=0;i<q.length;i++){let d=m.dirs?m.dirs[i>>2]:model.faces[i>>2][3],rgb=c[i>>2];if(m.faceNormals){let s=(i>>2)*3;for(let a=0;a<3;a++)normals[i*3+a]=m.faceNormals[s+a]}else if(carving()){let k=i&~3;normals.set(normal(v,q[k],q[k+1],q[k+3]),3*i)}else normals[3*i+(d>>1)]=d%2?-1:1;
  colors[i*4]=(rgb>>16)/255;colors[i*4+1]=(rgb>>8&255)/255;colors[i*4+2]=(rgb&255)/255;colors[i*4+3]=1}
  const N=(name,args=[],kids=[])=>({name,args,kids}),F=(k,x)=>N(k,[x]),prop=(k,v)=>N("P",[k,"int","Integer","",v]);
  let tree=[N("FBXHeaderExtension",[],[F("FBXHeaderVersion",1003),F("FBXVersion",7400),F("Creator","VoxMitsu")]),

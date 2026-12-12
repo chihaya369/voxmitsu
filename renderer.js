@@ -84,6 +84,8 @@ function startGL(){
  in vec3 position;
  flat in float sparkle;
  uniform int style;
+ uniform int finish;
+ uniform vec2 camera;
  uniform float spread;
  out vec4 result;
  void main(){
@@ -96,10 +98,23 @@ function startGL(){
  float k=max(0.,dot(N,L)),edge=pow(1.-abs(N.z),2.);
  v=vec3(.26,.31,.43)+vec3(.85,.82,.77)*k+vec3(.21,.22,.23)*N.z+edge*vec3(.04,.055,.11);
  }
+ if(style==0&&finish>0){
+   vec3 R=reflect(vec3(0.,0.,-1.),N);
+   float edge=pow(1.-abs(N.z),2.);
+   float soft=pow(max(0.,dot(N,normalize(vec3(-.22,.37,1.)))),12.);
+   float stripe=pow(.5+.5*cos(R.y*6.+R.x*2.+position.z*.04),6.);
+   if(finish==1)v+=.25*soft+.13*edge+.12*stripe;
+   if(finish==2)v=color*(.52+stripe*.86+edge*.32)+vec3(.18,.21,.28)*soft;
+   if(finish==3)v=mix(v,vec3(1.),.07)+.22*soft+.12*edge;
+   if(finish==4)v=color*1.24+.1*sqrt(color)+edge*.13;
+   if(finish==5)v+=.23*soft+.45*edge+.07*stripe;
+   if(finish==6)v+=(.21+.5*edge)*(.5+.5*cos(6.283185*(position.y*.027+edge+camera.x*.2+vec3(0.,.33,.67))));
+ }
  vec2 u=min(uv,1.-uv)/max(fwidth(uv),vec2(.00001));
  float grid=smoothstep(.05,.65,min(u.x,u.y));v*=mix(style==1?.96:.88,1.,grid);
  v+=spread*(vec3(.12,.22,.37)+vec3(1.)*pow(sparkle,12.));
- result=vec4(v,1.);
+ float alpha=(style==0&&finish==5)?.68:1.;
+ result=vec4(v*alpha,alpha);
  }`;
  let pr=gl.createProgram();
  for(let [type,src] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
@@ -107,7 +122,7 @@ function startGL(){
  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
  let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
  for(let [a,l,o] of [[0,4,0],[1,3,4],[2,4,8]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,l,gl.UNSIGNED_BYTE,a!==0,12,o);gl.vertexAttribDivisor(a,1)}
- const loc=k=>gl.getUniformLocation(pr,k),sz=loc("size"),vp=loc("viewport"),cam=loc("camera"),style=loc("style"),spread=loc("spread");
+ const loc=k=>gl.getUniformLocation(pr,k),sz=loc("size"),vp=loc("viewport"),cam=loc("camera"),style=loc("style"),finish=loc("finish"),spread=loc("spread");
  return {upload(){
  let data=new Uint8Array(model.faces.length*12),k=0;
  for(let [x,y,z,d,c] of model.faces){
@@ -118,7 +133,7 @@ function startGL(){
  let w=scene.clientWidth,h=scene.clientHeight,scale=viewScale(w,h),r=Math.min(devicePixelRatio||1,2,2100/Math.max(w,h));
  if(gpu.width!==Math.round(w*r)||gpu.height!==Math.round(h*r)){gpu.width=Math.round(w*r);gpu.height=Math.round(h*r)}
  gl.viewport(0,0,gpu.width,gpu.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniform2f(vp,2*scale/w,2*scale/h);gl.uniform2f(cam,yaw,pitch);gl.uniform3fv(sz,model.dim);gl.uniform1i(style,mode);gl.uniform1f(spread,burst);
+ gl.uniform2f(vp,2*scale/w,2*scale/h);gl.uniform2f(cam,yaw,pitch);gl.uniform3fv(sz,model.dim);gl.uniform1i(style,mode);gl.uniform1i(finish,digital.style);gl.uniform1f(spread,burst);
  gl.drawArraysInstanced(gl.TRIANGLES,0,6,model.faces.length)
  }}
 }

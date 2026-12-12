@@ -127,7 +127,16 @@ function neko(c){
  line("M46 58 Q50 56 54 58L50 62Z",ink,ink,1);
  oval(50,91,8.7,8.7,ink);oval(50,91,6,6,"#ffcb40");line("M44 90H56M50 94V99",null,ink,2);oval(50,94,2,2,ink)
 }
+// Only committed, immutable source snapshots are cached. Drafts change in place.
+const sourceCache=new WeakMap();
 function raster(s,N){
+ if(s===draft||!src.includes(s))return rasterInput(s,N);
+ let sizes=sourceCache.get(s);
+ if(!sizes){sizes=new Map();sourceCache.set(s,sizes)}
+ if(!sizes.has(N))sizes.set(N,rasterInput(s,N));
+ return sizes.get(N);
+}
+function rasterInput(s,N){
  let c=canvas(600),g=c.getContext("2d",{willReadFrequently:true});
  if(s.type==="kitten")kitten(g);else if(s.type=="kuro")kuro(g);else if(s.type=="cat")neko(g);
  else if(s.type=="text"){

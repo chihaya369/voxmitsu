@@ -2,9 +2,17 @@
 "use strict";
 
 const resList=[32,48,64,80,96];
+let lastBuild=null;
 function generate(){
  let maps=src.map(s=>raster(s,n));maps.forEach((a,i)=>{paint($("src"+i),a);let s=src[i];$("name"+i).textContent=s.type==="kitten"?"茶白猫 ・ 作例":s.type==="kuro"?"黒猫":s.type==="cat"?"三毛猫":s.type=='text'?"文字 ・ "+s.text:s.name});
+ const mask=[n,$('join').checked,$('tune').checked,$('feet').checked].join('/');
+ if(lastBuild&&lastBuild.mask===mask&&maps.every((map,i)=>map===lastBuild.maps[i])){
+   model.projs=lastBuild.projs.map(a=>a.slice());
+   model.faces.forEach((f,i)=>{f[4]=lastBuild.rgb[i]});
+ }else{
  model=build(maps,n,$('join').checked,$('tune').checked,$('feet').checked,["kitten","kuro"].includes(src[0].type)?1.5:1);
+ lastBuild={maps,mask,projs:model.projs.map(a=>a.slice()),rgb:Uint32Array.from(model.faces,f=>f[4])};
+ }
  decorate();let error=!model.blocks?"共通する部分がありません。太い文字や余白の少ない画像を選んでください。":model.ambiguous?"点・辺だけで接する箇所があります。自動接続を有効にするか解像度を変えてください。":"";
  $("err").hidden=!error;$("err").textContent=error;$("export").disabled=!!error;$("qaBtn").disabled=!model.blocks;
  model.projs.forEach((a,i)=>{paint($('res'+i),a);$('score'+i).textContent=model.scores[i].toFixed(1)+'%';$('bar'+i).style.width=model.scores[i]+'%'});
@@ -43,7 +51,7 @@ function pane(i){
  if(matchMedia('(max-width:760px)').matches)document.querySelector('aside').scrollTop=0
 }
 function restoreOptions(o){
- printLab.restore(o.filaments);
+ printLab.restore(o.filaments);digital.restore(o.digital);
  limit=limits.includes(o.limit)?o.limit:0;select("limits",limits.indexOf(limit));
  $('engrave').checked=!!o.engrave;$('strength').value=Number.isFinite(o.strength)?clip(o.strength,10,75):55
 }
@@ -68,6 +76,20 @@ function stability(points,com){
  for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];margin=Math.min(margin,cross(a,b,com)/(Math.hypot(a[0]-b[0],a[1]-b[1])||1))}
  return margin
 }
+let compareWorker,compareRequest=0;
+function compareModel(m,N,adjust,feet,cost){
+ const local=()=>build(m,N,true,adjust,feet,cost);
+ if(!window.Worker||location.protocol==='file:')return local();
+ return new Promise(resolve=>{
+   try{
+     const w=compareWorker??=new Worker('./compare.js');
+     const id=++compareRequest;
+     w.onmessage=e=>{if(e.data.id===id)resolve(e.data)};
+     w.onerror=e=>{e.preventDefault();w.terminate();compareWorker=null;resolve(local())};
+     w.postMessage({id,m,N,adjust,feet,cost});
+   }catch{resolve(local())}
+ });
+}
 async function optimize(){
  modal("造形候補を比較",'<p>5段階の解像度で補正の有無を試し、輪郭の一致率・細い部分・下向き面・接地を比較します。自動接続はオン、脚は現在の設定で計算します。</p><progress id="compare" max="10" value="0"></progress><p id="finding"></p><div id="rank"></div><p class="sub">一致率は3面の平均です。形状からの目安で、印刷の成功率ではありません。</p>');
  const box=$('compare'),stats=[],feet=$("feet").checked;
@@ -77,7 +99,10 @@ async function optimize(){
  if(!box.isConnected||!$('box').open)return;
  $('finding').textContent=N+' 分割を計算中…';await new Promise(r=>setTimeout(r,30));
  if(!box.isConnected||!$('box').open)return;
- let x=build(m,N,true,adjust,feet,["kitten","kuro"].includes(src[0].type)?1.5:1);box.value++;
+ const cost=["kitten","kuro"].includes(src[0].type)?1.5:1;
+ let x=await compareModel(m,N,adjust,feet,cost);
+ if(!box.isConnected||!$('box').open)return;
+ box.value++;
  if(x.ambiguous||!x.blocks||x.parts!==1)continue;
  let avg=x.scores.reduce((s,v)=>s+v,0)/3,pitch=size/x.max;
  let grade=avg*.65+Math.min(...x.scores)*.35-10*x.down/x.blocks-85*x.thin/x.blocks-(x.margin<=0?20:0)-Math.max(0,1.4-pitch)*4;
@@ -98,7 +123,7 @@ function carveModel(){
  model.frontTrim=0;model.offset=null;if(!carving()||!model.blocks)return;
  let L=n+1,sum=new Float32Array(L**3),num=new Uint8Array(L**3),amp=+$("strength").value/100;
  for(let [x,y,z,d,c] of model.faces)if(d===3){
- if(printLab.physical()&&model.unpainted)c=model.unpainted.get(x+n*(y+n*z))??c;
+ if(model.unpainted)c=model.unpainted.get(x+n*(y+n*z))??c;
  let level=clip((225-((c>>16)*.3+(c>>8&255)*.6+(c&255)*.1))/190,0,1);
  for(let j of quads[3]){let p=corners[j],id=x+p[0]+L*(y+L*(z+p[2]));sum[id]+=level;num[id]++}}
  for(let i=0;i<sum.length;i++)if(num[i])sum[i]=amp*sum[i]/num[i];

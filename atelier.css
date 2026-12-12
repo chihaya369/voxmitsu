@@ -1,0 +1,36 @@
+.digitalTools {border-top:1px solid #e2e6ef;padding-top:.85rem;margin:.9rem 0 .35rem}
+.digitalTools label,.axControls label {font-size:.9375rem;font-weight:600}
+.digitalTools label {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem}
+.digitalTools select,.axControls select {min-width:0;max-width:100%;color:#29395c;padding-inline:.45rem}
+.digitalTools div {display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+.digitalTools button {flex:1 1 auto;color:#393e9e;font-size:.875rem;padding:.45rem .5rem;background:#f1f3ff;border-color:#dadffa;font-weight:600}
+#assetBox .axPrint button {display:flex;align-items:center;justify-content:center;padding:.65rem;gap:.5rem;margin:.7rem auto}
+.axFormats {display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem}
+.axFormats button {flex:1 1 auto;background:#f4f6fa;color:#394863;padding:.5rem .6rem;font-size:.875rem;border:1px solid transparent;font-weight:600}
+.axFormats button.active {color:#35399e;background:#edf0ff;border-color:#5c69e4;box-shadow:inset 0 0 0 1px #5c69e4}
+.axModel {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:.85rem;align-items:center}
+#axPreview {width:100%;aspect-ratio:1;display:block;background:radial-gradient(ellipse at 48% 45%,#515fa1,#192146 84%);border-radius:.95rem;cursor:grab;touch-action:none}
+#axPreview:active {cursor:grabbing}
+#axStyle {display:block}
+.axControls select {display:block;width:100%;margin-top:.32rem}
+.axMerge {display:flex;align-items:center;gap:.48rem;cursor:pointer;line-height:1.35;min-height:44px;margin:.28rem 0}
+.axMerge input {flex:0 0 36px}
+#axTip {font-size:.8125rem;color:#56647d}
+#axSize {background:#eef6ff;border-radius:.8rem;margin-top:.8rem;padding:.65rem .8rem;color:#31426a;font-weight:600;font-size:.9125rem;line-height:1.6}
+#assetBox .end {margin-top:.45rem;gap:.4rem}
+#assetBox .end button {flex:1 0 auto;padding:.65rem}
+#assetBox .end .primary {flex-grow:2}
+#assetBox .end .primary:disabled {opacity:.75}
+.largeType .axModel {grid-template-columns:minmax(0,1fr)}
+.largeType #axPreview {max-width:230px;margin:auto}
+@media(max-width:24em){
+  .axModel{grid-template-columns:minmax(0,1fr) minmax(0,1.23fr);gap:.55rem}
+  .axFormats button {padding-inline:.4rem}
+  .axControls label {font-size:.85rem}
+  .axControls select {font-size:1rem;padding-inline:.2rem}
+  #axTip{font-size:.8rem}
+}
+@media(max-width:21em){
+  .axModel{grid-template-columns:minmax(0,1fr)}
+  #axPreview{max-width:150px;margin:auto}
+}
