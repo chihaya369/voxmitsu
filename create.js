@@ -4,6 +4,7 @@ const creator=(()=>{
   let hasWork=false;
   const mayReplace=()=>!hasWork||confirm("編集中の立体を置き換えますか？ 未保存の変更は失われます。");
   function enter(){
+    if(!$('showcase').hidden)$('showGo').click();
     slots.forEach(s=>s.clear());hasWork=true;
     document.body.classList.remove("creating");
     window.scrollTo(0,0);
@@ -146,10 +147,10 @@ const creator=(()=>{
     };
     syncInk();
   }
-  function start(demo){
+  function start(demo,art){
     const first=slots.find(s=>s.source)?.source;
     if(!demo&&(!first||$('makeModel').disabled)||!mayReplace())return;
-    const inputs=demo?defaults():slots.map(s=>({...s.source||first}));
+    const inputs=art||(demo?defaults():slots.map(s=>({...s.source||first})));
     enter();src=inputs;size=120;n=64;
     restoreOptions({});$('feet').checked=false;$('join').checked=$('tune').checked=true;
     sync();
@@ -179,5 +180,5 @@ const creator=(()=>{
     };
     info();
   }
-  return {init,enter,mayReplace,draw};
+  return {init,enter,mayReplace,draw,example:art=>start(true,art)};
 })();
