@@ -75,11 +75,49 @@ const creator=(()=>{
     slot.clear();
     return slot;
   }
+  function penPalette(initial){
+    const colors=[
+      ['黒','#202437'],['白','#ffffff'],['赤','#e63b49'],['オレンジ',hues[1]],['黄','#ffd23d'],['茶','#955331'],
+      ['緑','#36ac57'],['青緑',hues[2]],['水色','#53bff9'],['青',hues[0]],['紫','#9353d7'],['ピンク','#ee63a2']
+    ];
+    const swatches=$('inkColors'), hex=$('inkHex'), rgb=$('inkRGB');
+    let current=initial;
+    function choose(value){
+      current=value.toLowerCase();
+      hex.value=current.toUpperCase();
+      $('inkSample').style.backgroundColor=current;
+      colors.forEach(([,color],j)=>swatches.children[j].setAttribute('aria-pressed',String(color===current)));
+      channels.forEach((input,j)=>{input.value=parseInt(current.slice(1+j*2,3+j*2),16)});
+    }
+    for(const [name,color] of colors){
+      const button=document.createElement('button');
+      button.type='button';button.title=name;button.setAttribute('aria-label',name);
+      button.style.setProperty('--ink-color',color);
+      button.onclick=()=>choose(color);
+      swatches.append(button);
+    }
+    const channels=['赤','緑','青'].map((name,j)=>{
+      const label=document.createElement('label'),input=document.createElement('input');
+      input.type='range';input.min=0;input.max=255;
+      input.style.accentColor=['#db3445','#229655','#345ce8'][j];
+      input.oninput=()=>choose('#'+channels.map(c=>(+c.value).toString(16).padStart(2,'0')).join(''));
+      label.append(name,input);rgb.append(label);
+      return input;
+    });
+    hex.oninput=()=>{if(/^#?[0-9a-f]{6}$/i.test(hex.value))choose('#'+hex.value.slice(-6))};
+    hex.onblur=()=>{hex.value=current.toUpperCase()};
+    choose(initial);
+    return ()=>current;
+  }
   function draw(i,done,original){
     modal(names[i]+'に手描き','<div id="ink"><canvas width="512" height="512" aria-label="指やマウスで描く"></canvas>'+
-      '<div><input type="color" aria-label="ペンの色" value="'+hues[i]+'"><label>太さ<input aria-label="ペンの太さ" type="range" min="10" max="108" value="50"></label></div>'+
+      '<section id="inkTools"><div id="inkColors" role="group" aria-label="ペンの色"></div>'+
+      '<details><summary><span id="inkSample"></span>色を調整</summary>'+
+      '<div id="inkRGB"></div><label>カラーコード<input id="inkHex" type="text" maxlength="7" autocomplete="off" spellcheck="false"></label></details>'+
+      '<label>太さ<input id="inkWidth" aria-label="ペンの太さ" type="range" min="10" max="108" value="50"></label>'+
       '<div><button id="undoInk">元に戻す</button><button id="clearInk">全消去</button></div>'+
-      '<div><button id="cancelInk">キャンセル</button><button id="useInk" class="primary">この絵を使う</button></div></div>');
+      '<div><button id="cancelInk">キャンセル</button><button id="useInk" class="primary">この絵を使う</button></div></section></div>');
+    const penColor=penPalette(hues[i]);
     const c=$('ink').querySelector('canvas'),g=c.getContext('2d',{willReadFrequently:true}),stack=[];
     if(original)g.drawImage(original,0,0,512,512);
     let active=null;
@@ -93,8 +131,8 @@ const creator=(()=>{
       if(active!==null||e.button!==0)return;
       remember();active=e.pointerId;c.setPointerCapture(active);
       const [x,y]=pos(e);
-      g.strokeStyle=g.fillStyle=$('ink').querySelector('[type=color]').value;
-      g.lineWidth=+$('ink').querySelector('[type=range]').value;g.lineCap='round';
+      g.strokeStyle=g.fillStyle=penColor();
+      g.lineWidth=+$('inkWidth').value;g.lineCap='round';
       g.beginPath();g.arc(x,y,g.lineWidth/2,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(x,y);
     };
     c.onpointermove=e=>{if(e.pointerId===active){const [x,y]=pos(e);g.lineTo(x,y);g.stroke();g.beginPath();g.moveTo(x,y)}};

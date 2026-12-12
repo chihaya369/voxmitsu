@@ -22,15 +22,36 @@ body:not(.creating) #creator,.creating .main,.creating header #shoot,.creating h
 .makeActions{display:grid;justify-items:center;gap:.7rem}
 #makeModel{min-width:min(100%,20rem);font-size:1.08rem;padding:.85rem 1rem;border-radius:.9rem}
 #makeModel:not(:disabled){background:linear-gradient(116deg,#425fe3,#6443dc)}
-.createLinks,#ink>div,#ink label{display:flex;justify-content:center;align-items:center;gap:.5rem;flex-wrap:wrap}
+.createLinks,#inkTools>div:not(#inkColors),#ink label{display:flex;justify-content:center;align-items:center;gap:.5rem;flex-wrap:wrap}
 .createLinks button{color:#424ea8;padding:.35rem .65rem}
 #createNew{margin:0 auto .65rem}
 #drawNew{margin:.5rem auto}
 #ink{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;margin-top:.75rem}
 #ink canvas{display:block;margin:auto;width:min(100%,48vh);height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair;background:white;border-radius:.65rem;box-shadow:0 0 0 1px #cbd3e8;background-image:radial-gradient(#d8dff0 1px,transparent 1px);background-size:16px 16px}
 #ink label{flex:1;min-width:5rem}#ink input[type=range]{min-width:4rem;flex:1}
-#ink input[type=color]{width:3rem}
 #ink button{flex:1 1 auto;padding:.5rem}
+#inkTools{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem}
+#inkColors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+#inkColors button{min-height:42px;min-width:0;padding:4px;border:0;background:transparent}
+#inkColors button::after,#inkSample{content:'';display:inline-block;border-radius:50%;box-shadow:inset 0 0 0 1px #17234626}
+#inkColors button::after{width:min(100%,32px);aspect-ratio:1;background:var(--ink-color)}
+#inkColors button[aria-pressed=true]::after{outline:2px solid #263558;outline-offset:2px}
+#inkColors button:hover{background:#eef1ff}
+#inkSample{width:1.15em;height:1.15em;vertical-align:middle;margin:0 .5rem .12em .2em}
+#inkTools details{border-radius:.7rem;background:#f3f5fc;color:#354262}
+#inkTools summary{cursor:pointer;padding:.55rem .75rem;font-weight:600;min-height:42px}
+#inkTools details label{margin:0 .65rem .35rem}
+#inkHex{width:7em;max-width:100%;text-align:center;font:1rem monospace}
+#ink canvas{width:min(100%,48dvh);max-width:100%}
+@media(min-width:48em), (orientation:landscape) and (min-width:36em) and (max-height:32em){
+  #box:has(#ink){width:min(54rem,96vw);max-height:96dvh;padding:clamp(12px,2vw,22px)}
+  #ink{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(12px,2vw,24px)}
+  #ink canvas{width:min(100%,max(12rem,calc(93dvh - 6.5rem)));margin:0 auto;align-self:start}
+  #inkTools{max-height:max(12rem,calc(93dvh - 6.5rem));overflow:auto;padding:.25rem;overscroll-behavior:contain}
+}
+@media(max-width:35.99em) and (max-height:740px){
+  #ink canvas{width:min(100%,max(11rem,calc(90dvh - 24rem)))}
+}
 @media(max-width:48em){
   #creator{max-width:34rem;padding:1rem max(.75rem,env(safe-area-inset-right)) 2rem}
   #creator h1{font-size:1.34rem;margin-bottom:.3rem}
