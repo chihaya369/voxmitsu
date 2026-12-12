@@ -245,3 +245,34 @@ aside section:not(.shown),aside hr {display:none}
   .largeType aside {overflow:visible}
   .largeType .source {flex-wrap:wrap}
 }
+
+/* Short landscape screens: fit the object between the two toolbars. */
+@media (orientation:landscape) and (max-height:530px) {
+  html:not(.largeType) .stage {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(150px,1fr) auto;
+    height:max(258px,calc(100vh - 4.25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    height:max(258px,calc(100dvh - 4.25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+  html:not(.largeType) .stage .tools {
+    position:static;grid-area:1/1/2/2;flex-wrap:wrap;
+    margin:5px max(8px,env(safe-area-inset-right)) 0 8px;
+  }
+  html:not(.largeType) .stage #looks {
+    position:static;grid-area:3/1/4/2;transform:none;margin:0 auto 5px;
+  }
+  html:not(.largeType) .stage #looks button {min-height:40px}
+  html:not(.largeType) #stage #scene,html:not(.largeType) #stage #gpu {grid-area:2/1/3/2}
+  .bottom>.between {display:flex}
+}
+@media (orientation:landscape) and (max-height:530px) and (min-width:50.001em) {
+  html:not(.largeType) .main {height:auto;min-height:0;align-items:start}
+  html:not(.largeType) main {grid-template-rows:auto auto}
+  html:not(.largeType) aside {
+    position:sticky;top:0;height:calc(100vh - 4.25rem - env(safe-area-inset-top));
+    height:calc(100dvh - 4.25rem - env(safe-area-inset-top));
+    overflow:auto;padding-left:max(10px,env(safe-area-inset-left));padding-bottom:max(16px,env(safe-area-inset-bottom))
+  }
+  .bottom {padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
