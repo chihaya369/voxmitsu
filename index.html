@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="./adaptive.css">
 <link rel="stylesheet" href="./print-lab.css">
 <link rel="stylesheet" href="./atelier.css">
-<meta name="description" content="茶白の子猫、猫、CAT。3枚の画像や文字を組み合わせ、見る方向で変わる錯視アートを作ろう。ブラウザ内で完結し、STL・3MF・FBX・GLBとUnity・Blender用の制作キットを出力できます。">
+<meta name="description" content="正面から見ると子猫、横から見ると「猫」、上から見ると「CAT」。好きな写真や文字を組み合わせて、見る方向で絵が変わる立体を作ろう。スマホで回して楽しんだり、3Dプリンターで印刷したりできます。">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VoxMitsu">
 <link rel="license" href="https://github.com/chihaya369/voxmitsu/blob/main/LICENSE">
@@ -16,7 +16,7 @@
 <body>
 <noscript>VoxMitsu を使うには JavaScript を有効にしてください。</noscript>
 <header><div class="row brand"><svg viewBox="0 0 40 40"><path fill="#4265f1" d="M20 1 38 11 20 21 2 11Z"/><path fill="#203c9a" d="m2 14 8 4.5v9l8 4.5v7L2 30zM13 20l5 3v6l-5-3z"/><path fill="#02b8a9" d="m22 23 16-9v16l-16 9v-7l9-5v-3l-9 5z"/></svg><b>VoxMitsu</b><span class="tag">STUDIO</span></div>
-<div class="row actions"><button title="ホーム画面に追加" class="flat" data-i="install" onclick="installGuide()"><span class="opt" id="installLabel">ホーム画面に追加</span></button><a class="flat codeLink" href="https://github.com/chihaya369/voxmitsu" target="_blank" rel="noopener noreferrer" title="ソースコードを開く" aria-label="ソースコードを開く" data-i="code"><span class="opt">ソース</span></a><button id="shoot" class="flat" title="画像を保存・共有" onclick="captureImage()" data-i="camera"><span class="opt">撮影</span></button>
+<div class="row actions"><button title="ホーム画面に追加" class="flat" data-i="install" onclick="installGuide()"><span class="opt" id="installLabel">ホーム画面に追加</span></button><button id="shoot" class="flat" title="画像を保存・共有" onclick="captureImage()" data-i="camera"><span class="opt">撮影</span></button>
 <button class="flat square" title="使い方" onclick="showHelp()" data-i="help"></button>
 <button class="flat" title="プロジェクトを開く" onclick="$('project').click()" data-i="folder"><span class="opt">開く</span></button>
 <button title="プロジェクトを保存" onclick="saveProject()" data-i="save"><span class="opt">保存</span></button>

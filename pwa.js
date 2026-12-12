@@ -73,7 +73,8 @@ function installGuide() {
     (standalone() ? '<p>アプリとして起動しています。</p>' : (appleMobile ? ios + android : android + ios) +
     '<h3>PCやその他のブラウザ</h3><p>アドレスバーやメニューのインストールを選びます。項目がない場合はブックマークから使えます。アプリ内ブラウザでは標準ブラウザで開き直してください。</p>') +
     '<div class="info" id="offlineState"></div><p>入力画像と立体の処理はこの端末内で行います。編集データは自動保存されません。</p>' +
-    '<a class="codeLink" href="' + repository + '" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a><a class="licenseLink" href="' + repository + '/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス（改造・再配布可）</a>');
+    '<details><summary style="cursor:pointer;padding:.8rem 0">アプリの詳細</summary>' +
+    '<a class="codeLink" href="' + repository + '" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a><a class="licenseLink" href="' + repository + '/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス（改造・再配布可）</a></details>');
   textControl();
   updateInstallUI();
   $('installNow').onclick = async () => {
@@ -92,8 +93,7 @@ function appMenu() {
     '<button id="menuOpen">'+icon('folder')+'プロジェクトを開く</button>' +
     '<button id="menuSave">'+icon('save')+'プロジェクトを保存</button>' +
     '<button id="menuShot">'+icon('camera')+'画像を保存・共有</button>' +
-    '<button id="menuHelp">'+icon('help')+'使い方</button>' +
-    '<a class="codeLink" href="'+repository+'" target="_blank" rel="noopener noreferrer">'+icon('code')+'ソースコードを開く</a></nav>');
+    '<button id="menuHelp">'+icon('help')+'使い方</button></nav>');
   textControl();
   $('menuOpen').onclick = () => { $('box').close(); $('project').click(); };
   $('menuSave').onclick = () => { $('box').close(); saveProject(); };
