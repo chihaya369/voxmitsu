@@ -3,8 +3,8 @@
 
 const resList=[32,48,64,80,96];
 function generate(){
- let maps=src.map(s=>raster(s,n));maps.forEach((a,i)=>{paint($("src"+i),a);let s=src[i];$("name"+i).textContent=s.type==="kuro"?"黒猫 ・ 作例":s.type==="cat"?"三毛猫":s.type=='text'?"文字 ・ "+s.text:s.name});
- model=build(maps,n,$('join').checked,$('tune').checked,$('feet').checked,src[0].type==="kuro"?1.5:1);
+ let maps=src.map(s=>raster(s,n));maps.forEach((a,i)=>{paint($("src"+i),a);let s=src[i];$("name"+i).textContent=s.type==="kitten"?"茶白猫 ・ 作例":s.type==="kuro"?"黒猫":s.type==="cat"?"三毛猫":s.type=='text'?"文字 ・ "+s.text:s.name});
+ model=build(maps,n,$('join').checked,$('tune').checked,$('feet').checked,["kitten","kuro"].includes(src[0].type)?1.5:1);
  decorate();let error=!model.blocks?"共通する部分がありません。太い文字や余白の少ない画像を選んでください。":model.ambiguous?"点・辺だけで接する箇所があります。自動接続を有効にするか解像度を変えてください。":"";
  $("err").hidden=!error;$("err").textContent=error;$("export").disabled=!!error;$("qaBtn").disabled=!model.blocks;
  model.projs.forEach((a,i)=>{paint($('res'+i),a);$('score'+i).textContent=model.scores[i].toFixed(1)+'%';$('bar'+i).style.width=model.scores[i]+'%'});
@@ -76,7 +76,7 @@ async function optimize(){
  if(!box.isConnected||!$('box').open)return;
  $('finding').textContent=N+' 分割を計算中…';await new Promise(r=>setTimeout(r,30));
  if(!box.isConnected||!$('box').open)return;
- let x=build(m,N,true,adjust,feet,src[0].type==='kuro'?1.5:1);box.value++;
+ let x=build(m,N,true,adjust,feet,["kitten","kuro"].includes(src[0].type)?1.5:1);box.value++;
  if(x.ambiguous||!x.blocks||x.parts!==1)continue;
  let avg=x.scores.reduce((s,v)=>s+v,0)/3,pitch=size/x.max;
  let grade=avg*.65+Math.min(...x.scores)*.35-10*x.down/x.blocks-85*x.thin/x.blocks-(x.margin<=0?20:0)-Math.max(0,1.4-pitch)*4;

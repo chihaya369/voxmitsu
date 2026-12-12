@@ -12,10 +12,67 @@ function canvas(n){let c=document.createElement('canvas');c.height=c.width=n;ret
 function modal(title,body){if(spin){stop();schedule()}$('box').innerHTML='<div class="between"><h2 id="boxTitle">'+title+'</h2><button class="square flat" title="閉じる" onclick="$(\'box\').close()">'+icon("x")+'</button></div>'+body;if(!$("box").open)$("box").showModal();$("box").scrollTop=0}
 let toastTimer;function note(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3400)}
 
-const defaults=()=>[{type:"kuro"},{type:"text",text:"猫",color:"#ffbb55",grad:true},{type:"text",text:"CAT",color:"#41e6be",grad:true}];
+const defaults=()=>[{type:"kitten"},{type:"text",text:"猫",color:"#ffbb55",grad:true},{type:"text",text:"CAT",color:"#41e6be",grad:true}];
 let src=defaults(),n=64,size=120,model=null,editing,draft;
 const modeNames=["透明部分だけ除去","白い背景を除去","黒い背景を除去","暗い部分を単色化","明るい部分を単色化"];
-// Scalable mascot. Keep the calico primitive for earlier project files.
+// One drawing shared by the voxel input and the home-screen icon.
+function kitten(c) {
+  c.scale(6,6);
+  c.lineJoin='round';
+  c.lineCap='round';
+  const ink='#422a36', white='#fff9e9', shadow='#f1d0ae', orange='#ffad4f', stripe='#db652b';
+  function path(d,fill,stroke,width=2) {
+    const p=new Path2D(d);
+    if(fill){ c.fillStyle=fill; c.fill(p); }
+    if(stroke){ c.strokeStyle=stroke; c.lineWidth=width; c.stroke(p); }
+  }
+  function dot(x,y,rx,ry,fill){
+    c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fillStyle=fill; c.fill();
+  }
+  function pair(fn) {
+    for(let i=0;i<2;i++){
+      c.save();
+      if(i){ c.translate(100,0); c.scale(-1,1); }
+      fn(i); c.restore();
+    }
+  }
+  // A flat base below the paws keeps the silhouette in one piece.
+  path('M16 93Q16 65 50 64Q84 65 84 93Q81 98 69 98H31Q19 98 16 93Z',shadow,ink,3);
+  const face='M10 37Q7 15 13 5Q16 -1 33 15Q50 10 67 15Q84 -1 87 5Q93 15 90 37C107 62 93 82 50 82C7 82 -7 62 10 37Z';
+  path(face,white);
+  path('M10 37Q7 15 13 5Q16 -1 33 15Q50 10 67 15Q84 -1 87 5Q93 15 90 37Q94 43 95 49Q67 47 54 26Q50 19 46 26Q31 45 7 43Z',orange);
+  path('M35 15L39 14Q39 29 35 28Q32 27 35 15M61 14L66 15Q69 26 65 28Q61 28 61 14',stripe);
+  path('M3 55Q10 73 50 74Q90 73 97 55C96 73 80 82 50 82C20 82 4 73 3 55Z',shadow);
+  path(face,null,ink,3.2);
+  pair(()=>{
+    path('M16 30Q14 19 17 11Q21 12 28 21Z','#ff8c84','#ae4c32',2);
+    path('M18 29L18 16L25 21Z','#ffbcaa');
+    path('M21 36L27 33',null,'#ae4c32',2.6);
+    dot(19,60,7,4,'#ff9b8f');
+    path('M5 52L12 54M5 61L11 60',null,ink,2.25);
+  });
+  for(const x of [31,69]){
+    dot(x,48,9,10.8,ink);
+    dot(x,50,7.1,7.3,'#ba6228');
+    dot(x,46,7.8,8.2,'#281d30');
+    dot(x-3,43.6,3.6,3.6,'#ffffff');
+    dot(x+3.2,50.6,1.6,1.6,'#ffedb3');
+  }
+  path('M44 58Q50 57 56 58Q55 67 50 67Q45 67 44 58Z','#fc7c84',ink,2.2);
+  path('M41.5 57Q45 61.5 50 56Q55 61.5 58.5 57',null,ink,2.5);
+  path('M46 53Q50 51 54 53Q50 60 46 53Z',ink);
+  path('M29 77Q50 84 71 77L68 87Q50 94 32 87Z','#42dbc9',ink,2.2);
+  pair(()=>{
+    path('M12 90C11 74 37 74 37 90Q37 98 29 98H20Q12 98 12 90Z',white,ink,3);
+    path('M20 96L21 92M28 96L28 92',null,'#c88150',2);
+  });
+  path('M50 75L62 81V93L50 99L38 93V81Z',ink,ink,1);
+  path('M50 77L60 82L50 87L40 82Z','#97eaff');
+  path('M40 84L49 89V96L40 91Z','#5569ff');
+  path('M60 84L51 89V96L60 91Z','#23d3b8');
+}
+
+// Earlier project files preserve their original mascots.
 function kuro(c){
  c.scale(6,6);c.lineCap='round';c.lineJoin='round';
  const ink='#0e0c1a',fur='#212033',shine='#403b59',gold='#ffce4b',cream='#fff5cd',rose='#f699ae';
@@ -72,7 +129,7 @@ function neko(c){
 }
 function raster(s,N){
  let c=canvas(600),g=c.getContext("2d",{willReadFrequently:true});
- if(s.type=="kuro")kuro(g);else if(s.type=="cat")neko(g);
+ if(s.type==="kitten")kitten(g);else if(s.type=="kuro")kuro(g);else if(s.type=="cat")neko(g);
  else if(s.type=="text"){
  let t=s.text.trim();g.font='900 150px "Arial Black","BIZ UDGothic","Meiryo",sans-serif';let m=g.measureText(t);
  let w=m.actualBoundingBoxRight+m.actualBoundingBoxLeft,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
@@ -102,11 +159,18 @@ function sourceUI(){
  let r=document.createElement('button');r.className="result";r.setAttribute("aria-label",a+"から見る");r.style.setProperty("--c",hues[i]);r.innerHTML='<canvas id="res'+i+'"></canvas><span><i class="dot"></i>'+a+'<strong id="score'+i+'">—</strong><div class="bar"><div id="bar'+i+'"></div></div></span>';r.onclick=()=>view(i+1,true);$('cards').append(r)})
 }
 function drop(b,fn){b.ondragover=e=>{e.preventDefault();b.classList.add('drag')};b.ondragleave=()=>b.classList.remove('drag');b.ondrop=e=>{e.preventDefault();b.classList.remove('drag');if(e.dataTransfer.files[0])fn(e.dataTransfer.files[0])}}
-function edit(i,type){editing=i;draft={text:["クロ","猫","CAT"][i],color:hues[i],mode:1,level:235,stretch:true,...src[i]};if(type)draft.type=type;editUI()}
+function edit(i,type){editing=i;draft={text:["ねこ","猫","CAT"][i],color:hues[i],mode:1,level:235,stretch:true,...src[i]};if(type)draft.type=type;editUI()}
 function editUI(){
  let s=draft,t=s.type;
  modal(names[editing]+"のモチーフ",'<div class="group" id="modes"></div><canvas id="editPreview"></canvas><div id="settings"></div><div id="editErr" class="warn sub"></div><div class="end"><button onclick="$(\'box\').close()">キャンセル</button><button class="primary" id="apply">適用する</button></div>');
- let modes=["image","text","kuro","cat"];buttons("modes",["画像","文字","黒猫","三毛猫"],modes.indexOf(t),i=>{s.type=modes[i];editUI()});
+ const modes=["image","text","kitten","kuro","cat"];
+ buttons("modes",["画像","文字","茶白猫","黒猫","三毛猫"],modes.indexOf(t),i=>{s.type=modes[i];editUI()});
+ for(let i=2;i<modes.length;i++){
+   const thumb=canvas(48);
+   thumb.setAttribute("aria-hidden","true");
+   paint(thumb,raster({type:modes[i]},48),48);
+   $("modes").children[i].prepend(thumb);
+ }
  let body=$("settings");
  if(t=="image"){
  body.innerHTML='<div class="drop" id="drop"><button class="mini" id="pick">画像を選択</button><p id="imgName"></p>PNG・JPEG・WebP をドロップ</div><div class="field"><select class="wide" id="mode"></select></div><div id="threshold"><label>しきい値　<span id="val"></span></label><input id="level" type="range" min="0" max="255"></div><label class="between check">枠いっぱいに伸縮<input id="stretch" type="checkbox"></label>';

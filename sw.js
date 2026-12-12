@@ -1,7 +1,7 @@
 // Each deployment owns only caches for this application scope.
 const scope = self.registration.scope;
 const prefix = 'voxmitsu:' + scope + ':';
-const version = prefix + 'a8562dac79b941d';
+const version = prefix + '8f983762e3ca472';
 const assets = [
   "./",
   "./index.html",

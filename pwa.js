@@ -68,12 +68,12 @@ function installGuide() {
   const ios = '<h3>iPhone・iPad</h3><p>Safari の「共有」から「ホーム画面に追加」を選びます。「Webアプリとして開く」が表示されたらオンにして「追加」をタップします。</p>';
   const android = '<h3>Android</h3><p>Chrome のメニューから「ホーム画面に追加」を選び、「インストール」または「ショートカットを作成」を選びます。</p>';
   modal(standalone() ? 'アプリの情報' : 'ホーム画面に追加',
-    '<div class="appIdentity"><img src="./icon-192.png" alt="" width="54" height="54"><div><b>VoxMitsu Studio</b><br><small>ブラウザ版 2.1</small></div></div>' +
+    '<div class="appIdentity"><img src="./icon-192.png" alt="" width="54" height="54"><div><b>VoxMitsu Studio</b><br><small>ブラウザ版 2.2</small></div></div>' +
     '<button hidden id="installNow" class="primary wide">アプリをインストール</button>' +
     (standalone() ? '<p>アプリとして起動しています。</p>' : (appleMobile ? ios + android : android + ios) +
     '<h3>PCやその他のブラウザ</h3><p>アドレスバーやメニューのインストールを選びます。項目がない場合はブックマークから使えます。アプリ内ブラウザでは標準ブラウザで開き直してください。</p>') +
     '<div class="info" id="offlineState"></div><p>入力画像と立体の処理はこの端末内で行います。編集データは自動保存されません。</p>' +
-    '<a class="codeLink" href="' + repository + '" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a>');
+    '<a class="codeLink" href="' + repository + '" target="_blank" rel="noopener noreferrer">GitHub でソースを見る</a><a class="licenseLink" href="' + repository + '/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT ライセンス（改造・再配布可）</a>');
   textControl();
   updateInstallUI();
   $('installNow').onclick = async () => {
