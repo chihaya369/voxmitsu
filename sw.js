@@ -1,7 +1,7 @@
 // Each deployment owns only caches for this application scope.
 const scope = self.registration.scope;
 const prefix = 'voxmitsu:' + scope + ':';
-const version = prefix + 'ac48add08108aa0';
+const version = prefix + '2bbfbeb17d952c0';
 const assets = [
   "./",
   "./index.html",
@@ -35,11 +35,18 @@ const urls = new Set(assets.map(name => new URL(name, scope).href));
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(version);
-    await cache.addAll(assets.map(name => new Request(new URL(name, scope), {cache: 'reload'})));
+    // Fetch one consistent release. Separate its requests from old HTTP cache entries.
+    const build = version.slice(prefix.length);
+    await cache.addAll(assets.map(name => {
+      const url = new URL(name, scope);
+      url.searchParams.set('build', build);
+      return new Request(url, {cache: 'reload'});
+    }));
+    // Activate only after the whole release is available. Leave open documents intact.
+    await self.skipWaiting();
   })());
 });
 
-// A new version waits for existing editor windows to close. No forced reload.
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
@@ -49,13 +56,20 @@ self.addEventListener('activate', event => {
   })());
 });
 
+self.addEventListener('message', event => {
+  if (event.data === 'creator-ready') event.ports[0]?.postMessage('ready');
+});
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   url.search = '';
+  // This path was never cached by versions that started in the sample editor.
+  if (url.href === new URL('start.html', scope).href) url.href = new URL('index.html', scope).href;
   if (!urls.has(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(version);
+    url.searchParams.set('build', version.slice(prefix.length));
     const saved = await cache.match(url.href);
     return saved || fetch(event.request);
   })());

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151c41">
+<title>VoxMitsu Studio | 作品をつくる</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100vh;font:1rem/1.7 system-ui,sans-serif;color:#162653;background:#f5f7ff;text-align:center}
+main{max-width:24rem;padding:1.5rem}h1{font-size:1.45rem}a{display:inline-block;background:#464bd9;padding:.65em 1.3em;border-radius:.8em;color:white;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>VoxMitsu Studio</h1>
+<p id="state" role="status">制作画面を準備しています…</p>
+<a href="./" id="retry" hidden>もう一度開く</a>
+<noscript>JavaScriptを有効にして開いてください。</noscript>
+</main>
+<script>
+(async () => {
+  // A first visit via an older offline cache must wait for the new controller.
+  const openStudio = () => location.replace('./?studio=creator');
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') {
+    openStudio();
+    return;
+  }
+  const service = navigator.serviceWorker;
+  let finished = false;
+  function check() {
+    const worker = service.controller;
+    if (!worker || finished) return;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = event => {
+      if (finished || event.data !== 'ready' || worker !== service.controller) return;
+      finished = true;
+      clearTimeout(timer);
+      openStudio();
+    };
+    worker.postMessage('creator-ready', [channel.port2]);
+  }
+  function fallback() {
+    if (finished) return;
+    if (!service.controller) { finished = true; openStudio(); return; }
+    document.getElementById('state').textContent='新版を取得できませんでした。接続を確認して、もう一度お試しください。';
+    const retry = document.getElementById('retry');
+    retry.href='./start.html';
+    retry.hidden=false;
+  }
+  const timer=setTimeout(fallback,15000);
+  service.addEventListener('controllerchange',check);
+  try {
+    const reg=await service.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    check();
+    if (!reg.installing && !reg.waiting && !finished) await reg.update();
+    check();
+  } catch { fallback(); }
+})();
+</script>
+</body>
+</html>
