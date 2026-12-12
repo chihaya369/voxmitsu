@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "VoxMitsu Studio",
+  "short_name": "VoxMitsu",
+  "lang": "ja",
+  "description": "3方向から絵柄が変わる立体をブラウザでつくる3Dプリント用スタジオ",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#151c41",
+  "categories": [
+    "graphics",
+    "design",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
