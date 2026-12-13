@@ -22,10 +22,11 @@ function shareScale(edge){
  const horizontal=x*w+y*d,vertical=Math.abs(Math.sin(pitch))*(y*w+x*d)+Math.abs(Math.cos(pitch))*h;
  return .93*edge/Math.max(1,horizontal,vertical);
 }
+let motionScale=1,motionY=0,stagePlayer;
 function viewScale(w,h){
  const stacked=getComputedStyle($("stage")).display==="grid";
  let extent=Math.max(Math.abs(Math.cos(yaw))+Math.abs(Math.sin(yaw)),Math.abs(Math.cos(pitch))+Math.abs(Math.sin(pitch))*(Math.abs(Math.cos(yaw))+Math.abs(Math.sin(yaw))));
- return Math.max(1,(stacked?Math.min(w-26,h-12):Math.min(w-52,h-104)))*Math.min(.875,1.06/extent)*zoom/model.max
+ return Math.max(1,(stacked?Math.min(w-26,h-12):Math.min(w-52,h-104)))*Math.min(.875,1.06/extent)*zoom*motionScale/model.max
 }
 function draw(){
  if(!model||!scene.clientWidth||!scene.clientHeight)return;
@@ -41,10 +42,15 @@ function draw(){
  }
 }
 function explode(){
- stop();if(!model.blocks)return;
- if(mode===2)setLook(0);
- let start=sparkStart=performance.now();function tick(t){if(start!==sparkStart||spin||dragging){burst=0;schedule();return}
- let f=Math.min(1,(t-start)/2450);burst=Math.sin(Math.PI*f)**2;draw();if(f<1)requestAnimationFrame(tick);else{burst=0;schedule()}}
+ stop();if(!model?.blocks)return;
+ const start=sparkStart=performance.now();
+ function tick(t){
+   if(start!==sparkStart)return;
+   const age=(t-start)/1000;
+   burst=Pet.scatter(age);draw();
+   if(age<1.55)requestAnimationFrame(tick);
+   else sparkStart=0;
+ }
  requestAnimationFrame(tick)
 }
 function refreshGPU(){if(engine)engine.upload()}
@@ -67,7 +73,7 @@ function startGL(output=gpu){
  uniform vec3 size;
  uniform vec2 viewport;
  uniform vec2 camera;
- uniform float spread;
+ uniform float spread,verticalShift;
  out vec3 color;
  out vec2 uv;
  out vec3 position;
@@ -83,7 +89,7 @@ function startGL(output=gpu){
  corner+=delta/256.;
  crevice=dot(normalIn,delta)/94.;
  uv=vec2(i==1||i==2?1.:0.,i>=2?1.:0.);
- vec3 p=base.xyz+.5-size*.5+(corner-.5)*(1.-spread*.58);
+ vec3 p=base.xyz+.5-size*.5+(corner-.5)*(1.-spread*.72);
  float r=hashPoint(base.xyz+3.),s=hashPoint(base.zxy+8.),t=hashPoint(base.yzx+2.);
  sparkle=s;
  float th=spread*(2.+3.*t),b=sin(th),a=cos(th);
@@ -94,7 +100,7 @@ function startGL(output=gpu){
  float ny=cy*normalIn.y-sy*normalIn.x;
  surfaceNormal=vec3(cy*normalIn.x+sy*normalIn.y,ny*sp+normalIn.z*cp,-ny*cp+normalIn.z*sp);
  position=vec3(X,Y*sp+p.z*cp,-Y*cp+p.z*sp);
- gl_Position=vec4(position.xy*viewport,-position.z/512.,1.);
+ gl_Position=vec4(position.xy*viewport+vec2(0.,verticalShift),-position.z/512.,1.);
  color=rgb;
  }`;
  const frag=`#version 300 es
@@ -162,7 +168,7 @@ function startGL(output=gpu){
  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
  let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
  for(let [a,l,o] of [[0,4,0],[1,3,4],[2,4,8]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,l,gl.UNSIGNED_BYTE,a!==0,12,o);gl.vertexAttribDivisor(a,1)}
- const detailBuf=gl.createBuffer(),loc=k=>gl.getUniformLocation(pr,k),form=loc("form"),sz=loc("size"),vp=loc("viewport"),cam=loc("camera"),style=loc("style"),finish=loc("finish"),spread=loc("spread");
+ const detailBuf=gl.createBuffer(),loc=k=>gl.getUniformLocation(pr,k),form=loc("form"),sz=loc("size"),vp=loc("viewport"),cam=loc("camera"),style=loc("style"),finish=loc("finish"),spread=loc("spread"),shift=loc("verticalShift");
  return {upload(){
  let data=new Uint8Array(model.faces.length*12),k=0;
  for(let [x,y,z,d,c] of model.faces){
@@ -192,7 +198,7 @@ function startGL(output=gpu){
  let w=edge||scene.clientWidth,h=edge||scene.clientHeight,scale=edge?shareScale(edge):viewScale(w,h),r=edge?1:Math.min(devicePixelRatio||1,2,2100/Math.max(w,h));
  if(output.width!==Math.round(w*r)||output.height!==Math.round(h*r)){output.width=Math.round(w*r);output.height=Math.round(h*r)}
  gl.viewport(0,0,output.width,output.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniform2f(vp,2*scale/w,2*scale/h);gl.uniform2f(cam,yaw,pitch);gl.uniform3fv(sz,model.dim);gl.uniform1i(style,mode);gl.uniform1i(finish,digital.style);gl.uniform1f(spread,burst);
+ gl.uniform2f(vp,2*scale/w,2*scale/h);gl.uniform2f(cam,yaw,pitch);gl.uniform3fv(sz,model.dim);gl.uniform1i(style,mode);gl.uniform1i(finish,digital.style);gl.uniform1f(spread,burst);gl.uniform1f(shift,edge?0:-2*motionY*scale*model.max/h);
  gl.drawArraysInstanced(gl.TRIANGLES,0,6,model.faces.length)
  }}
 }
@@ -240,7 +246,7 @@ function renderCanvas(edgeSize=0,output=scene,context=ctx){
  let sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
  let s=edgeSize?shareScale(edgeSize):viewScale(w,h)*ratio;
  let A=[cy*s,sy*sp*s,sy*cp],B=[sy*s,-cy*sp*s,-cy*cp],C=[0,-cp*s,sp];
- let zero=[0,1,2].map(k=>[W*.5,H*.50,0][k]-(model.dim[0]*A[k]+model.dim[1]*B[k]+model.dim[2]*C[k])*.5);
+ let zero=[0,1,2].map(k=>[W*.5,H*.50+(edgeSize?0:motionY*s*model.max),0][k]-(model.dim[0]*A[k]+model.dim[1]*B[k]+model.dim[2]*C[k])*.5);
  let pts=corners.map(([x,y,z])=>zero.map((v,i)=>v+x*A[i]+y*B[i]+z*C[i]));
  let plans=quads.map(([i,j,k,l],d)=>{
  let ray=[A,B,C][d>>1][2]*(d%2?-1:1);if(ray<.00001)return null;
@@ -265,34 +271,49 @@ function renderCanvas(edgeSize=0,output=scene,context=ctx){
  context.save();context.globalCompositeOperation="destination-over";context.translate(W*.49,H*.514+s*model.max*.56);context.scale(s*model.max*.58,s*model.max*.061);let shadow=context.createRadialGradient(0,0,0,0,0,1);shadow.addColorStop(0,"#13284d26");shadow.addColorStop(1,"#26395a00");context.fillStyle=shadow;context.fillRect(-1,-1,2,2);context.restore()
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
-function view(i,reset){stop();sparkStart=0;burst=0;select('views',i);yaw=[.48,0,Math.PI/2,0][i];pitch=[.30,0,0,Math.PI/2][i];if(reset)zoomBy(0);schedule()}
+function view(i,reset){stop();Pet.resetCharge();select('views',i);yaw=[.48,0,Math.PI/2,0][i];pitch=[.30,0,0,Math.PI/2][i];if(reset)zoomBy(0);schedule()}
 function zoomBy(k){zoom=k?clip(zoom*k,.35,4):1;$("zoom").textContent=Math.round(zoom*100)+"%";schedule()}
 function toggleMono(){setLook(mono?0:1)}
-function stop(){spin=false;cancelAnimationFrame(anim);$("spin").classList.remove('active');$("spin").innerHTML=icon('play')+'<span>自動回転</span>'}
-let anim=0;
-function animateToggle(){burst=0;
- if(spin){stop();schedule();return}
- spin=true;$("spin").classList.add("active");$("spin").innerHTML=icon('pause')+'<span>停止</span>';
- const pi=Math.PI/2,keys=[[yaw,pitch],[Math.round(yaw/(4*pi))*4*pi,0],[pi,0],[0,pi],[0,0]];
- keys[2][0]+=keys[1][0];keys[3][0]=keys[4][0]=keys[1][0];
- let start=performance.now(),i=0,hold=false;
- function tick(t){
- if(!spin)return;
- let f=clip((t-start)/(i?1500:700),0,1),u=f*f*(3-2*f);
- if(!hold){select("views",0);yaw=keys[i][0]*(1-u)+keys[i+1][0]*u;pitch=keys[i][1]*(1-u)+keys[i+1][1]*u;
- if(f===1){hold=true;start=t;select("views",[1,2,3,1][i]);spin=false;draw();spin=true}else draw()}
- else if(t-start>1900){hold=false;i=i===3?1:i+1;start=t}
- anim=requestAnimationFrame(tick)
- }anim=requestAnimationFrame(tick)
+function motionButton(button,playing){
+ const label=playing?'停止':'再生';
+ button.setAttribute('aria-label',label);button.title=label;
+ button.classList.toggle('active',playing);
+ button.innerHTML=icon(playing?'pause':'play');
+}
+function initMotions(){
+ const menu=$('stageMotion');
+ menu.innerHTML=VoxMotion.labels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');
+ stagePlayer=VoxMotion.player((id,t)=>{
+   const pose=VoxMotion.frame(id,t);
+   yaw=pose.a;pitch=pose.b;motionScale=pose.scale;motionY=pose.dy/pose.scale;
+   select('views',pose.face+1);draw();
+ },engine?32:48);
+ menu.onchange=()=>animateToggle(true);
+}
+function stop(){
+ if(spin)motionButton($('spin'),false);
+ stagePlayer?.pause();spin=false;
+ motionScale=1;motionY=0;
+ sparkStart=0;burst=0;
+}
+function animateToggle(restart=false){
+ if(spin&&!restart){
+   stagePlayer.pause();spin=false;
+ }else{
+   Pet.cancel();sparkStart=0;burst=0;spin=true;
+   stagePlayer.play(+$('stageMotion').value,restart);
+ }
+ motionButton($('spin'),spin);schedule();
 }
 scene.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-.001*e.deltaY))};
-const fingers=new Map();let tapTime=0,pairDistance=0,pairZoom=1;
+const fingers=new Map();let pairDistance=0,pairZoom=1;
 function separation(){let [a,b]=fingers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
 scene.onpointerdown=e=>{
+ if(sparkStart)return;
  if(fingers.size)Pet.cancel();else Pet.begin(e);
- stop();sparkStart=0;burst=0;scene.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ stop();scene.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(fingers.size===1){dragging=[e.clientX,e.clientY,yaw,pitch,performance.now()]}
- else{pairDistance=separation();pairZoom=zoom;tapTime=0;dragging[4]=0}
+ else{pairDistance=separation();pairZoom=zoom}
 };
 scene.onpointermove=e=>{
  if(!fingers.has(e.pointerId)||!dragging)return;
@@ -303,15 +324,12 @@ scene.onpointermove=e=>{
  let dx=dragging[0]-e.clientX,dy=e.clientY-dragging[1];if(Math.abs(dx)+Math.abs(dy)>3)select("views",0);
  yaw=dragging[2]+dx*.009;pitch=dragging[3]+dy*.009;schedule()
 };
-scene.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();Pet.keypress(scene)}};
+scene.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();if(!sparkStart&&Pet.keypress(scene)==='star'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)explode()}};
 scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
  if(!fingers.delete(e.pointerId))return;
  const tap=Pet.end(e);
  if(fingers.size){let p=fingers.values().next().value;dragging=[p.x,p.y,yaw,pitch,0];return}
- let t=performance.now();
- if(tap&&dragging&&dragging[4]&&t-dragging[4]<260&&Math.abs(yaw-dragging[2])+Math.abs(pitch-dragging[3])<.065){
- if(tapTime&&t-tapTime<350){view(0,true);tapTime=0}else tapTime=t
- }
+ if(tap==='star'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)explode();
  dragging=null;schedule()
 };
 

@@ -46,7 +46,13 @@ const digital=(()=>{
         <div class="axFormats" id="format"></div>
         <div id="axDigital">
           <div class="axModel">
-            <canvas id="axPreview" width="360" height="360" aria-label="質感の参考表示。ドラッグで回転"></canvas>
+            <div class="axStage">
+              <canvas id="axPreview" width="360" height="360" aria-label="質感の参考表示。ドラッグで回転"></canvas>
+              <div class="motionBar" id="axPlayback">
+                <select id="axDemo" aria-label="プレビューの動き">${$('stageMotion').innerHTML}</select>
+                <button id="axPlay" title="再生"></button>
+              </div>
+            </div>
             <div class="axControls">
               <label id="axStyle">質感<select id="surfaceBox">${options}</select></label>
               <label id="axAnimation">アニメーション
@@ -73,16 +79,50 @@ const digital=(()=>{
     let active=null,mini=null,saving=false,pointer=null,angle=yaw,tilt=pitch,af=0;
     style.value=String(kind);
     const motion=$('axMotion'),choices={kit:'all',glb:'none'};
-    motion.onchange=()=>{choices[format]=motion.value;info()};
+    const demo=$('axDemo'),play=$('axPlay'),painter=ShareArt.painter();
+    let demoId=+$('stageMotion').value,scale=1,dy=0,disposed=false;
+    const player=VoxMotion.player((id,t)=>{
+      if(!current()){player.pause();return}
+      const pose=VoxMotion.frame(id,t);
+      angle=pose.a;tilt=pose.b;scale=pose.scale;dy=pose.dy;
+      paintPreview();
+    },engine?32:60);
+    function pause(){
+      player.pause();motionButton(play,false);
+    }
+    function playback(explicit=false){
+      pause();scale=1;dy=0;
+      const choice=choices[format],all=choice==='all';
+      $('axPlayback').hidden=!choice||choice==='none';
+      demo.hidden=!all;
+      demo.value=String(demoId);
+      if(!$('axPlayback').hidden&&(explicit||!matchMedia('(prefers-reduced-motion: reduce)').matches)){
+        player.play(all?demoId:VoxMotion.names.indexOf(choice),true);
+        motionButton(play,true);
+      }else paintPreview();
+    }
+    play.onclick=()=>{
+      if(player.playing)pause();
+      else{
+        player.play(choices[format]==='all'?demoId:VoxMotion.names.indexOf(choices[format]));
+        motionButton(play,true);
+      }
+    };
+    demo.onchange=()=>{demoId=+demo.value;playback(true)};
+    motion.onchange=()=>{choices[format]=motion.value;info();playback(true)};
     reduce.checked=merge&&!carving()&&!model.relief;reduce.disabled=!!model.relief||carving();
     function current(){return root.isConnected&&box.open&&srcModel===model}
     function stopTask(){
-      cancelAnimationFrame(af);
+      cancelAnimationFrame(af);pause();
       if(active){active.terminate();active=null}
     }
-    box.addEventListener('close',stopTask,{once:true});
+    function dispose(){
+      if(disposed)return;
+      disposed=true;stopTask();painter.dispose();
+    }
+    box.addEventListener('close',dispose,{once:true});
     $('axCancel').onclick=()=>box.close();
-    $('mpExport').onclick=()=>{stopTask();printLab.open()};
+    $('mpExport').onclick=()=>{dispose();printLab.open()};
     function execute(job){
       return new Promise((resolve,reject)=>{
         async function local(){
@@ -105,17 +145,14 @@ const digital=(()=>{
     function paintPreview(){
       if(!current()||$('axDigital').hidden)return;
       const g=preview.getContext('2d');
-      const keep=[yaw,pitch,zoom,mode,mono,burst];
+      const keep=[mode,mono];
       try{
-        yaw=angle;pitch=tilt;zoom=1;mode=0;mono=false;burst=0;draw();
-        const src=engine?gpu:scene,D=Math.min(src.width,src.height);
-        g.clearRect(0,0,360,360);g.drawImage(src,(src.width-D)/2,(src.height-D)/2,D,D,0,0,360,360);
-      }finally{
-        [yaw,pitch,zoom,mode,mono,burst]=keep;
-        schedule();
-      }
+        mode=0;mono=false;
+        g.clearRect(0,0,360,360);
+        painter.view(g,180,180+dy*344,344*scale,angle,tilt);
+      }finally{[mode,mono]=keep}
     }
-    preview.onpointerdown=e=>{preview.setPointerCapture(e.pointerId);pointer=[e.clientX,e.clientY,angle,tilt]};
+    preview.onpointerdown=e=>{if(saving)return;pause();preview.setPointerCapture(e.pointerId);pointer=[e.clientX,e.clientY,angle,tilt]};
     preview.onlostpointercapture=()=>pointer=null;
     preview.onpointermove=e=>{
       if(!pointer)return;
@@ -146,11 +183,11 @@ const digital=(()=>{
       select('format',formats.indexOf(format));
     }
     buttons('format',['Unity・Blender','GLB','FBX','STL','表面色 3MF'],formats.indexOf(format),i=>{
-      format=formats[i];info();paintPreview()
+      format=formats[i];info();playback()
     });
     style.onchange=()=>{change(+style.value);info();paintPreview()};
     reduce.onchange=()=>{merge=reduce.checked;Works.dirty();info()};
-    info();paintPreview();
+    info();playback();
     if(!carving()&&!model.relief){
       execute({...input,format:'inspect',merge:true}).then(v=>{mini=v*2;info()}).catch(()=>{mini=total;info()});
     }
@@ -180,5 +217,5 @@ const digital=(()=>{
   return {init,restore,open,get style(){return kind},settings:()=>({kind,merge})};
 })();
 function exportBox(format){if(!$('export').disabled)digital.open(format)}
-initStudio();digital.init();printLab.init();sourceUI();buttons("res",resList,2,i=>{if(!Forms.canSample(resList[i]))return;n=resList[i];select('res',i);generate()});buttons('views',['3D','正面','右側面','上面'],0,i=>view(i,true));creator.init();
+initStudio();initMotions();digital.init();printLab.init();sourceUI();buttons("res",resList,2,i=>{if(!Forms.canSample(resList[i]))return;n=resList[i];select('res',i);generate()});buttons('views',['3D','正面','右側面','上面'],0,i=>view(i,true));creator.init();
 

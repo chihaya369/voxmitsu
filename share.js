@@ -53,7 +53,12 @@ function captureImage(initial=0){
   const download=!helper||helper.canDownload();
   const canRecord=!!(window.MediaRecorder&&frame.captureStream);
   if(helper&&(helper.kind||!download))helper.link(root.querySelector('.socialTools'));
+  $('socialMotion').value=$('stageMotion').value;
   const painter=ShareArt.painter();
+  const previewPlayer=VoxMotion.player((id,t)=>{
+    if(!alive()||session){previewPlayer.pause();return}
+    render(8*t);
+  },65);
   let revision=0,file=null,objectURL=null,session=null,render=null,disposed=false;
   const alive=()=>!disposed&&root.isConnected&&box.open;
   const controls=()=>root.querySelectorAll('#socialTypes button,.socialOptions input,.socialOptions select');
@@ -121,6 +126,7 @@ function captureImage(initial=0){
     }
   }
   function refresh(){
+    previewPlayer.pause();
     const v=++revision;
     revoke();say('');
     settings.portrait=$('socialRatio').value==='tall';
@@ -143,6 +149,8 @@ function captureImage(initial=0){
       try{
         render=ShareArt.compose(frame,painter,settings,labels);
         if(video||gif){
+          if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+            previewPlayer.play(settings.motion,true,gif?6:8);
           if(video&&!canRecord)say('このブラウザでは動画を作れません。画像をお試しください。');
           else {create.disabled=false;say('作成中はこの画面を開いたままにしてください。')}
         }else frame.toBlob(b=>{if(alive()&&v===revision)ready(b,false)},'image/png');
@@ -237,11 +245,11 @@ function captureImage(initial=0){
       job.deadline=setTimeout(failure,19000);
     }catch{failure()}
   }
-  create.onclick=()=>settings.format===3?makeGIF():record();cancel.onclick=()=>finish(session);
+  create.onclick=()=>{previewPlayer.pause();settings.format===3?makeGIF():record()};cancel.onclick=()=>finish(session);
   const pause=()=>{if(document.hidden&&session)finish(session)};
   document.addEventListener('visibilitychange',pause);
   box.addEventListener('close',()=>{
-    disposed=true;revision++;finish(session);
+    disposed=true;revision++;previewPlayer.pause();finish(session);
     document.removeEventListener('visibilitychange',pause);
     revoke();painter.dispose();schedule();
   },{once:true});

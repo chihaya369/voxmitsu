@@ -34,3 +34,37 @@
   #stage .tools .row button,#stage .tools .row .petSound{width:40px;padding-inline:4px}
 }
 @media(max-width:21em){.showBrand{display:none}.showMenu{margin:auto}}
+.petBubble b {
+  position:absolute;left:0;top:100%;width:100%;height:5px;border-radius:9px;
+  border:1px solid #c5fcff9e;box-shadow:0 0 12px #71fff696;
+}
+@media(prefers-reduced-motion:no-preference){
+  #showOrbit canvas,#gpu,#scene {transition:scale .16s cubic-bezier(.2,.85,.36,1.35)}
+}
+#stage .tools {flex-wrap:wrap}
+#stage .tools .row {margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+#stage #blast span {display:none}
+.motionBar:not([hidden]){
+  display:flex;align-items:center;gap:3px;max-width:100%;
+  padding:2px;border:1px solid #68dec88a;background:#141d39;border-radius:15px;
+}
+#stage .motionBar select,#assetBox .motionBar select{
+  min-width:0;flex:1 1 auto;color:#defff9;background:#141d39;
+  padding:5px 3px 5px 8px;font-size:1rem;min-height:40px;border:0;border-radius:12px;
+}
+#stage .motionBar #spin,#assetBox #axPlay{
+  flex:none;width:40px;height:40px;min-height:40px;border-radius:12px;
+  padding:0;display:grid;place-items:center;background:#74f2df;color:#12233f;border:0;
+}
+#stage .motionBar #spin.active,#assetBox #axPlay.active{background:#ffe59a}
+#assetBox .axStage {min-width:0}
+#axPlayback {margin:.4rem auto 0;width:fit-content}
+#axPlayback select[hidden]{display:none}
+@media(max-width:50em){
+  #stage .tools {justify-content:center}
+  #stage .tools .row {margin-inline:auto;justify-content:center}
+}
+@media(max-width:31em){
+  #assetBox .axModel{grid-template-columns:minmax(0,1fr);gap:.4rem}
+  #assetBox #axPreview{max-width:210px;margin:auto}
+}

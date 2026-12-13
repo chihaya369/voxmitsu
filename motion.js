@@ -2,7 +2,38 @@
 const VoxMotion=(()=>{
   const names=['Views','Spin','Float','Sway','Jump'];
   const labels=['3方向を巡る','一回転','ふわふわ','ゆらゆら','ジャンプ'];
+  const seconds=[6,6,5,4,3];
   const pi=Math.PI;
+  function player(render,interval=32){
+    let raf=0,elapsed=0,last=null,id=-1,period;
+    function tick(now){
+      if(last===null)last=now;
+      const delta=now-last;
+      if(delta>=interval){
+        last=now;
+        if(!document.hidden){
+          elapsed+=Math.min(delta,120);
+          render(id,elapsed/period%1);
+        }
+      }
+      if(raf)raf=requestAnimationFrame(tick);
+    }
+    function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=null}
+    function play(next,restart=false,duration=seconds[next]){
+      pause();
+      if(restart||next!==id)elapsed=0;
+      id=next;period=duration*1000;
+      render(id,elapsed/period%1);
+      raf=requestAnimationFrame(tick);
+    }
+    return {play,pause,get playing(){return !!raf}};
+  }
+  function frame(id,t){
+    const [a,b,rise,size,face]=pose(id,t);
+    const lift=id===4?.13:id===2?.095:0;
+    const fit=1/(1+2*lift);
+    return {a,b,face,scale:fit*size,dy:(lift-rise)*fit};
+  }
   function pose(id,t){
     const phase=t*2*pi,s=Math.sin(phase),wave=Math.sin(2*phase);
     // yaw, tilt, rise in longest-side units, uniform scale, highlighted view
@@ -26,7 +57,7 @@ const VoxMotion=(()=>{
     if(!choice||choice==='none')return [];
     return names.flatMap((name,id)=>{
       if(choice!=='all'&&choice!==name)return [];
-      const duration=[6,6,5,4,3][id],n=duration*20,keys=[];
+      const duration=seconds[id],n=duration*20,keys=[];
       for(let i=0;i<=n;i++){
         const [yaw,tilt,rise,scale]=pose(id,i/n);
         const a=-yaw/2,b=tilt/2;
@@ -37,5 +68,5 @@ const VoxMotion=(()=>{
       return [{name,id,keys}];
     });
   }
-  return {names,labels,pose,clips};
+  return {names,labels,pose,clips,frame,player};
 })();

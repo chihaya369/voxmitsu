@@ -18,7 +18,7 @@ Created by **ちはや (Chihaya)** · [𝕏 @chihaya_369](https://x.com/chihaya_
 2. Add a photo, type a word or draw in each view. One picture is enough to start. The first one fills any empty views. Bold shapes and transparent backgrounds work well.
 3. Select **Create 3D model**. Rotate it, check each view and adjust the artwork or resolution. Use **Aa** to change fonts, outlines, colors and shadows. Trace letters or add stamps and rainbow strokes in the drawing tab.
 
-Tap the sculpture to hear the cat respond. Press and gently move your finger to pet it. Tap three times on the title screen for stardust. The speaker button remembers your sound preference. The app respects reduced motion settings.
+Tap the sculpture to hear the cat respond. Press and gently move your finger to pet it. On the title screen and in the editor, tap repeatedly to grow the sculpture. On the fifth tap it bursts into stardust and reforms. The speaker button remembers your sound preference. The app respects reduced motion settings.
 
 ## Share your artwork
 
@@ -48,7 +48,8 @@ For long sessions, open the studio in Safari or Chrome before creating a project
 
 Open the destination browser first. Export your project from **My projects** and import it under **Open project**. If downloads are blocked, use **Copy project data** and **Open from pasted project data** instead. Keep the original tab open until you verify the transfer. The data includes source images and should stay private. The app URL alone does not transfer work. Copying another item replaces the clipboard contents.
 
-- Drag with one finger to rotate, pinch to zoom and double-tap to reset the view. The mobile menu offers text sizes up to 200%.
+- Choose a motion in the editor to play it. Preview motions in the creation kit or GLB dialog. With all five included, the menu below the preview only changes playback. GIF and video previews start with your editor selection.
+- Drag with one finger to rotate, pinch to zoom and press 3D to reset the view. The mobile menu offers text sizes up to 200%.
 - Choose **Add to Home Screen** for device-specific steps. Use Safari's share menu on iPhone or iPad, or Chrome's menu on Android. A bookmark also works.
 - Open the app online first. Wait for the menu to confirm offline readiness before disconnecting. Clearing site data removes the offline copy.
 - Use the globe to select Japanese, English, Simplified Chinese, Traditional Chinese or Korean. Unsupported browser languages fall back to English.

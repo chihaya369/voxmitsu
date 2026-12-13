@@ -42,13 +42,18 @@ const Pet = (() => {
   }
   function voice(mood) {
     unlock();
-    if (!enabled || !bus || document.hidden || performance.now()-lastVoice<85) return;
+    if (!enabled || !bus || document.hidden || (mood!=='star' && performance.now()-lastVoice<85)) return;
     lastVoice = performance.now();
     const tune = .96 + Math.random()*.08;
+    if(taps && mood!=='star'){
+      const f=[0,523,659,784,1047][taps];
+      note(0,.26,[f*.94,f,f],.052);
+    }
     if (mood==='love') {
       for (let i=0;i<8;i++) note(i*.078,.165,[160+i*4,236+i*3,132],.048,'triangle');
       note(.29,.48,[385,517,502,370],.053);
     } else if (mood==='star') {
+      note(0,.38,[235,76,42],.18,'triangle');
       [523,659,784,1047,1319].forEach((f,i)=>note(i*.068,.42,[f*.96,f,f],.068-i*.006));
     } else if (mood==='curious') {
       note(0,.34,[430,714,784,633].map(v=>v*tune),.097);
@@ -102,6 +107,11 @@ const Pet = (() => {
     node.style.top=(box.top-bounds.top+cy)+'px';
     const accent=mood==='love'?'#ff97ca':mood==='star'?'#ffe18c':'#73fbeb';
     node.innerHTML='<svg viewBox="0 0 42 40" aria-hidden="true"><path fill="#131738" stroke="'+accent+'" stroke-width="1.6" d="M5 16Q3 1 8 4L16 9Q21 8 26 9L34 4Q39 1 37 16C43 28 32 33 25 33L21 38L17 33C9 33-1 28 5 16Z"/><path stroke="#ff92bc" stroke-width="3" stroke-linecap="round" d="M10 26h2m18 0h2"/><path fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="'+faces[mood]+'"/></svg>';
+    if(taps){
+      const meter=document.createElement('b');
+      meter.style.background='linear-gradient(90deg,#77ffed,#ffe980 '+(taps*20)+'%,#393963 '+(taps*20)+'%)';
+      node.append(meter);
+    }
     host.append(node);bubble=node;
     timer=setTimeout(clear,mood==='love'?1350:1050);
     if (reduced.matches || !node.animate) return;
@@ -132,15 +142,33 @@ const Pet = (() => {
   }
 
   let active, taps=0, previous, lastTap=0, index=0;
+  let expiry,charged=[];
+  function resetCharge(){
+    clearTimeout(expiry);
+    for(const c of charged)c.style.scale='';
+    charged=[];taps=0;
+  }
+  function scatter(seconds){
+    if(seconds<0||seconds>=1.55)return 0;
+    if(seconds<.31)return 1-(1-seconds/.31)**3;
+    const t=Math.max(0,(seconds-.45)/1.1);
+    return 1-t*t*(3-2*t);
+  }
   const moods=['happy','curious','pop'];
   function react(area,x,y) {
     const time=performance.now();
-    taps=area===previous && time-lastTap<640?taps+1:1;
+    if(area!==previous || time-lastTap>1400)resetCharge();
     previous=area;lastTap=time;
-    const special=taps===3;
-    if (special) taps=0;
+    const special=++taps===5;
+    if(!reduced.matches){
+      charged=area.id==='showOrbit'?[...area.querySelectorAll('canvas')]:[area,document.getElementById('gpu')];
+      for(const c of charged)c.style.scale=String(1+taps*.085);
+    }
+    clearTimeout(expiry);
+    expiry=setTimeout(resetCharge,special?105:1400);
     const mood=special?'star':moods[index++%moods.length];
     emote(area,x,y,mood);voice(mood);
+    if(special)taps=0;
     return special?'star':'tap';
   }
   function keypress(area) {
@@ -148,7 +176,7 @@ const Pet = (() => {
     return react(area,b.left+b.width/2,b.top+b.height/2);
   }
   function cancel() {
-    clearTimeout(active?.wait);active=null;taps=0;
+    clearTimeout(active?.wait);active=null;resetCharge();
     clear();
   }
   function begin(e) {
@@ -157,7 +185,7 @@ const Pet = (() => {
     const p=active={area:e.currentTarget,id:e.pointerId,x:e.clientX,y:e.clientY};
     p.wait=setTimeout(()=>{
       if (active!==p || document.hidden) return;
-      taps=0;p.pet=true;p.last=performance.now();
+      resetCharge();p.pet=true;p.last=performance.now();
       emote(p.area,p.x,p.y,'love');voice('love');
     },440);
   }
@@ -187,5 +215,5 @@ const Pet = (() => {
   window.addEventListener('blur',cancel);
   document.addEventListener('visibilitychange',()=>{if(document.hidden) cancel()});
   reduced.addEventListener?.('change',cancel);
-  return {begin,move,end,cancel,keypress};
+  return {begin,move,end,cancel,keypress,scatter,resetCharge};
 })();

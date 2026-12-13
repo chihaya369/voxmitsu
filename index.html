@@ -59,7 +59,7 @@
       <button id="showEdit" data-i="edit">この作例を編集</button>
     </div>
   </div>
-  <div class="showFoot"><span>ドラッグで回転</span><i></i><span>長押しでなでる</span><i></i><span>3回タップで星くずに</span></div>
+  <div class="showFoot"><span>ドラッグで回転</span><i></i><span>長押しでなでる</span><i></i><span>5回タップで星くずに</span></div>
   <a class="studioCredit" href="https://x.com/chihaya_369" target="_blank" rel="author noopener noreferrer"><span>作者 ちはや</span><bdi>X @chihaya_369 <span aria-hidden="true">↗</span></bdi></a>
 </section>
 <header>
@@ -114,7 +114,7 @@
 <main><div class="stage" id="stage"><canvas id="sky"></canvas><canvas id="gpu"></canvas><canvas id="scene" tabindex="0" aria-label="3Dプレビュー。タップかEnterで返事、長押しでなでる"></canvas>
 <div class="tools"><div class="group" id="views"></div>
 <div class="row"><button class="petSound" title="効果音" aria-label="効果音"></button><button id="blast" title="星屑から再構築" data-i="spark" onclick="explode()"><span>再構築</span></button>
-<button id="spin" data-i="play" onclick="animateToggle()" title="自動回転"><span>自動回転</span></button></div></div>
+<div class="motionBar"><select id="stageMotion" aria-label="アニメーション"></select><button id="spin" data-i="play" onclick="animateToggle()" title="再生"></button></div></div></div>
 <div id="looks" class="group"></div>
 <div class="rail"><button class="square" data-i="plus" onclick="zoomBy(1.16)" title="拡大"></button><span id="zoom">100%</span><button class="square" data-i="minus" title="縮小" onclick="zoomBy(1/1.16)"></button>
 <button class="square" data-i="home" title="視点をリセット" onclick="view(0,true)"></button></div>

@@ -293,7 +293,7 @@ function frameTitle(now){
     }
   }
   const u=elapsed-shake;
-  const burstT=u>=0&&u<1.85?Math.sin(pi*u/1.85)**2:0;
+  const burstT=Pet.scatter(u);
   const scatter=Math.max(burstT,playing?Math.max(0,1-age/1.28)**2:0);
   paint(age,scatter);
   if(playing||moving||burstT>0||u===0)wake();else prev=0;
@@ -332,7 +332,7 @@ function release(e){
 }
 area.onpointerdown=e=>{
   if(drag){Pet.cancel();return}
-  if(e.button!==0)return;
+  if(e.button!==0||elapsed-shake<1.55)return;
   Pet.begin(e);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:yawT,b:pitchT,moved:false,t:e.timeStamp};
   area.setPointerCapture(e.pointerId);shake=-10;aim=null;vx=vy=0;
@@ -351,7 +351,7 @@ area.onpointerup=area.onpointercancel=area.onlostpointercapture=release;
 area.onkeydown=e=>{
   if(e.key==='Enter'&&!e.repeat){
     e.preventDefault();
-    if(Pet.keypress(area)==='star'&&!prefers.matches){shake=elapsed;wake()}
+    if(elapsed-shake>=1.55&&Pet.keypress(area)==='star'&&!prefers.matches){shake=elapsed;wake()}
   }else if(e.key.startsWith('Arrow')){
     e.preventDefault();setPlay(false);
     yawT+=.18*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
