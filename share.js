@@ -18,7 +18,11 @@ function captureImage(initial=0){
           <select id="socialColor" aria-label="背景"><option value="night">星空</option><option value="day">パステル</option></select>
           <label><input type="checkbox" id="socialLogo" checked>ロゴ</label>
         </div>
-        <div id="socialBuild" hidden><button id="makeMovie">${icon('play')}回転動画を作る（8秒）</button>
+        <div class="socialOptions" id="motionTools" hidden>
+          <select id="socialMotion" aria-label="動き"></select>
+          <select id="gifSize" aria-label="GIFサイズ"><option value="normal">標準</option><option value="small">軽量</option></select>
+        </div>
+        <div id="socialBuild" hidden><button id="makeMovie">${icon('play')}<span id="buildLabel"></span></button>
           <button id="cancelMovie" hidden>中止</button><progress id="movieProgress" max="8" value="0" hidden></progress>
         </div>
         <div class="socialMain">
@@ -43,7 +47,8 @@ function captureImage(initial=0){
   const steps=$('xSteps'),copy=$('copyArt'),openPost=$('openPost'),hint=$('xHint');
   const create=$('makeMovie'),cancel=$('cancelMovie'),progress=$('movieProgress');
   const labels=['正面','横','上'].map(tr),settings={format:initial,portrait:false,light:mode===2,brand:initial!==1,angle:[yaw,pitch]};
-  const branding=[true,false,true];
+  const branding=[true,false,true,true];
+  $('socialMotion').innerHTML=VoxMotion.labels.map((label,i)=>'<option value="'+i+'">'+label+'</option>').join('');
   const helper=typeof BrowserGuide!=='undefined'?BrowserGuide:null;
   const download=!helper||helper.canDownload();
   const canRecord=!!(window.MediaRecorder&&frame.captureStream);
@@ -84,8 +89,9 @@ function captureImage(initial=0){
   }
   function ready(blob,video){
     if(!blob?.size){say(video?'動画を作成できませんでした。画像をお試しください。':'画像を生成できませんでした');return}
-    const type=video?(blob.type.includes('mp4')?'video/mp4':'video/webm'):'image/png';
-    const name='VoxMitsu-'+['views','photo','spin'][settings.format]+'.'+type.split('/')[1];
+    const gif=settings.format===3;
+    const type=gif?'image/gif':video?(blob.type.includes('mp4')?'video/mp4':'video/webm'):'image/png';
+    const name='VoxMitsu-'+(gif||video?VoxMotion.names[settings.motion]:['views','photo'][settings.format])+'.'+type.split('/')[1];
     let shareable=true;
     try{file=new File([blob],name,{type})}
     catch{file=blob;shareable=false}
@@ -93,7 +99,7 @@ function captureImage(initial=0){
     const preview=video?movie:image;
     preview.src=objectURL;preview.hidden=false;frame.hidden=true;
     save.hidden=!download;save.disabled=!download;
-    try{canCopy=!video&&!!(navigator.clipboard?.write&&window.ClipboardItem)}catch{canCopy=false}
+    try{canCopy=type==='image/png'&&!!(navigator.clipboard?.write&&window.ClipboardItem)}catch{canCopy=false}
     steps.hidden=false;
     prepareX();
     let supported=false;
@@ -104,7 +110,11 @@ function captureImage(initial=0){
     if(!video&&(!download||helper?.kind))say('保存できない場合は、プレビューを長押しして画像を保存してください。');
     else if(!download&&!supported)say('このブラウザではファイルを保存できません。');
     else say(supported?'': '保存した画像や動画をSNSで選んでください。');
-    if(video){
+    if(gif){
+      $('socialBuild').hidden=true;
+      say('GIF · '+(file.size/1e6).toFixed(2)+' MB'+(state.textContent?'　'+tr(state.textContent):''));
+      if(!settings.compact&&file.size>5000000)say(state.textContent+' '+tr('容量を減らすには「軽量」を選んでください。'));
+    }else if(video){
       create.hidden=true;
       $('socialBuild').hidden=true;
       movie.play().catch(()=>{});
@@ -115,10 +125,15 @@ function captureImage(initial=0){
     revoke();say('');
     settings.portrait=$('socialRatio').value==='tall';
     settings.light=$('socialColor').value==='day';settings.brand=$('socialLogo').checked;
-    const video=settings.format===2;
-    $('sendMedia').textContent=video?'動画を共有':'画像を共有';
-    $('socialBuild').hidden=!video||!canRecord;
-    $('socialSaveLabel').textContent=video?'動画を保存':'画像を保存';
+    const video=settings.format===2,gif=settings.format===3;
+    settings.motion=Number($('socialMotion').value)||0;
+    settings.compact=$('gifSize').value==='small';
+    $('motionTools').hidden=!video&&!gif;
+    $('gifSize').hidden=!gif;
+    $('buildLabel').textContent=gif?'GIFを作る（6秒）':'動画を作る（8秒）';
+    $('sendMedia').textContent=gif?'GIFを共有':video?'動画を共有':'画像を共有';
+    $('socialBuild').hidden=!gif&&(!video||!canRecord);
+    $('socialSaveLabel').textContent=gif?'GIFを保存':video?'動画を保存':'画像を保存';
     send.hidden=!navigator.share;save.hidden=!download;create.hidden=false;
     create.disabled=true;
     root.classList.toggle('socialTall',settings.portrait);
@@ -127,20 +142,20 @@ function captureImage(initial=0){
       if(!alive()||v!==revision)return;
       try{
         render=ShareArt.compose(frame,painter,settings,labels);
-        if(video){
-          if(!canRecord)say('このブラウザでは動画を作れません。画像をお試しください。');
+        if(video||gif){
+          if(video&&!canRecord)say('このブラウザでは動画を作れません。画像をお試しください。');
           else {create.disabled=false;say('作成中はこの画面を開いたままにしてください。')}
         }else frame.toBlob(b=>{if(alive()&&v===revision)ready(b,false)},'image/png');
       }catch{say('画像を生成できませんでした')}
     });
   }
-  buttons('socialTypes',['3方向カード','今の角度','回転動画'],initial,k=>{
+  buttons('socialTypes',['3方向カード','今の角度','回転動画','GIF'],initial,k=>{
     branding[settings.format]=$('socialLogo').checked;
     settings.format=k;$('socialLogo').checked=branding[k];refresh();
   });
   $('socialColor').value=settings.light?'day':'night';
   $('socialLogo').checked=settings.brand;
-  for(const id of ['socialLogo','socialRatio','socialColor'])$(id).onchange=refresh;
+  for(const id of ['socialLogo','socialRatio','socialColor','socialMotion','gifSize'])$(id).onchange=refresh;
   function finish(job,blob,reason){
     if(!job||session!==job)return;
     session=null;
@@ -150,10 +165,32 @@ function captureImage(initial=0){
     if(!alive())return;
     for(const node of controls())node.disabled=false;
     create.hidden=false;cancel.hidden=progress.hidden=true;
-    if(blob?.size)ready(blob,true);
+    if(blob?.size)ready(blob,settings.format===2);
     else{
       if(reason) say(reason);else say('動画の作成を中止しました。');
     }
+  }
+  function makeGIF(){
+    if(session||!render||settings.format!==3)return;
+    const job=session={},count=settings.compact?60:75,delay=settings.compact?10:8;
+    const samples=12;
+    let i=-samples,encoder;
+    for(const node of controls())node.disabled=true;
+    create.hidden=true;cancel.hidden=progress.hidden=false;progress.value=0;
+    say('作成中はこの画面を開いたままにしてください。');
+    function tick(){
+      if(session!==job)return;
+      if(!alive()||document.hidden)return finish(job);
+      try{
+        encoder??=loopGIF(frame,t=>render(8*t),count,delay);
+        if(i<0)encoder.sample(Math.floor((samples+i)*count/samples));
+        else encoder.frame(i);
+        progress.value=8*(++i+samples)/(count+samples);
+        if(i===count)return finish(job,encoder.finish());
+        job.raf=requestAnimationFrame(tick);
+      }catch{finish(job,null,'GIFを作成できませんでした。解像度を下げてお試しください。')}
+    }
+    job.raf=requestAnimationFrame(tick);
   }
   function record(){
     if(session||!render||settings.format!==2)return;
@@ -200,7 +237,7 @@ function captureImage(initial=0){
       job.deadline=setTimeout(failure,19000);
     }catch{failure()}
   }
-  create.onclick=record;cancel.onclick=()=>finish(session);
+  create.onclick=()=>settings.format===3?makeGIF():record();cancel.onclick=()=>finish(session);
   const pause=()=>{if(document.hidden&&session)finish(session)};
   document.addEventListener('visibilitychange',pause);
   box.addEventListener('close',()=>{

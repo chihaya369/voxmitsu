@@ -49,6 +49,13 @@ const digital=(()=>{
             <canvas id="axPreview" width="360" height="360" aria-label="質感の参考表示。ドラッグで回転"></canvas>
             <div class="axControls">
               <label id="axStyle">質感<select id="surfaceBox">${options}</select></label>
+              <label id="axAnimation">アニメーション
+                <select id="axMotion">
+                  <option value="all">全5種類を同梱</option>
+                  ${VoxMotion.labels.map((label,i)=>'<option value="'+VoxMotion.names[i]+'">'+label+'</option>').join('')}
+                  <option value="none">静止モデルのみ</option>
+                </select>
+              </label>
               <label class="axMerge"><input type="checkbox" id="axMerge">面をまとめて軽量化</label>
               <span id="axTip"></span>
             </div>
@@ -65,6 +72,8 @@ const digital=(()=>{
     const total=input.packed.length;
     let active=null,mini=null,saving=false,pointer=null,angle=yaw,tilt=pitch,af=0;
     style.value=String(kind);
+    const motion=$('axMotion'),choices={kit:'all',glb:'none'};
+    motion.onchange=()=>{choices[format]=motion.value;info()};
     reduce.checked=merge&&!carving()&&!model.relief;reduce.disabled=!!model.relief||carving();
     function current(){return root.isConnected&&box.open&&srcModel===model}
     function stopTask(){
@@ -121,11 +130,18 @@ const digital=(()=>{
       $('axSize').textContent=dims()+' mm　·　'+(k==null?'面を集計中…':k.toLocaleString()+' 三角形'+(optimized&&k<total?'（'+(100*(1-k/total)).toFixed(1)+'% 減）':''));
       $('axDigital').hidden=!visual;
       $('axStyle').hidden=format==='fbx';
+      $('axAnimation').hidden=!(format in choices);
+      if(format in choices)motion.value=choices[format];
       $('axTip').textContent=model.relief?'丸みを保つため軽量化はオフです。':carving()?'彫り込みの形を保つため軽量化はオフです。':
         format==='fbx'?'形状と色のみ保存します。':engine?'ドラッグで回転。質感は目安です。':'色だけをプレビューしています。';
       $('desc').textContent=instructions[format]+(visual&&kind===6&&format!=='fbx'?' 虹色の時間変化はUnity版のみです。':'')+
         (visual&&printLab.physical()?' 現在の印刷配色を使用します。':'')+
         (!visual?' 接地とサポートの除去を確認してください。':'');
+      if(choices[format]&&choices[format]!=='none'){
+        $('desc').append(' ',document.createTextNode(format==='kit'?
+          'Unityでは静止版と動くPrefab、Blenderではアクションを生成します。':
+          '動きはGLB内のクリップとして保存されます。'));
+      }
       save.textContent={kit:'制作キットを保存（ZIP）',glb:'GLB を保存',fbx:'FBX を保存',stl:'STL を保存','3mf':'3MF を保存'}[format];
       select('format',formats.indexOf(format));
     }
@@ -147,7 +163,7 @@ const digital=(()=>{
       save.textContent='作成中…';$('axCancel').textContent='中止';$('axError').textContent='';
       try{
         const visual=['kit','glb','fbx'].includes(format);
-        const blob=await execute({...input,kind,token,format,lang:document.documentElement.lang,surfaceLabel:VoxLang.t(Atelier.styles[kind][1]),merge:visual&&reduce.checked});
+        const blob=await execute({...input,kind,token,format,motion:choices[format],lang:document.documentElement.lang,surfaceLabel:VoxLang.t(Atelier.styles[kind][1]),merge:visual&&reduce.checked});
         if(!current())return;
         const name=format==='kit'?'VoxMitsu_'+token+'.zip':'VoxMitsu_'+size+'mm.'+format;
         const offered=saveBlob(blob,name);

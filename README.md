@@ -23,6 +23,8 @@ Created by **ちはや**　[𝕏 @chihaya_369](https://x.com/chihaya_369)　｜�
 
 ## 作品をシェアする
 
+**動くGIFを保存する**　「シェア」→「GIF」で動きとサイズを選び、「GIFを作る（6秒）」を押します。完成後はループを確認し、「GIFを保存」で端末へ。Xでは保存したGIFを画像アイコンから添付します。「軽量」はスマホで容量を抑えたいときに便利です。変換はブラウザ内で行い、録画機能は不要です。
+
 シェア画面で作れる「3方向カード」の例です。斜めから見た形と、3つの絵柄を一緒に見せられます。
 
 | 子猫・猫・CAT | 夢・空・星 |
@@ -80,7 +82,23 @@ LINEやXなどのアプリ内で開いても、そのまま制作を試せます
 | Unity・Blender | FBX・Unity用シェーダー・Editor用C#・Blender用Python・説明書をZIPにまとめます。 |
 | FBX | 単体は面の各頂点にColor属性を記録します。表示には対応マテリアルが必要です。 |
 
+### 動きを付けて書き出す
+
+「Unity・Blender」と「GLB」では、5種類すべてを同梱するか、好きな1種類、静止モデルのみを選べます。制作キットの初期設定は全5種類、GLBは静止モデルです。単体のFBX、印刷用のSTL・3MFには動きを含めません。
+
+| Unity の Motion | 動き | 3Dクリップ名 | 1周 |
+|---|---|---|---|
+| 1 | 3方向を巡る | Views | 6秒 |
+| 2 | 一回転 | Spin | 6秒 |
+| 3 | ふわふわ | Float | 5秒 |
+| 4 | ゆらゆら | Sway | 4秒 |
+| 5 | ジャンプ | Jump | 3秒 |
+
+GIFと回転動画でも同じ5種類を選べます。こちらはどの動きもGIFが6秒、動画が8秒です。
+
 ### Unity 2022.3 / Built-in
+
+動きを選んだ場合は、静止版に加えて `_Animated.prefab`、Animator Controller、選んだ動きの `.anim` を生成します。動くPrefabを配置し、再生中にAnimatorの整数パラメーター `Motion` を上の番号に変更して切り替えます。ルートは配置用で、子のPivotが動きます。
 
 1. ZIPを展開し、Assetsの下にあるVoxMitsu_で始まるフォルダーをプロジェクトのAssetsへコピーします。Editorスクリプトを含みます。コピー前に内容をご確認ください。
 2. スクリプトのコンパイル完了後、FBXと同じフォルダーに、頂点カラーを表示するマテリアルとPrefabを生成します。シーンにはPrefabを配置します。
@@ -89,6 +107,8 @@ LINEやXなどのアプリ内で開いても、そのまま制作を試せます
 VRChatのPCワールド向けにBuilt-in用シェーダーを同梱しています。Unityの実プロジェクトやVRChat上での動作、URP・Questへの対応は未確認です。色が暗すぎる場合はマテリアルのsRGB変換を確認してください。
 
 ### Blender
+
+動きを同梱した場合、生成された `_Motion` を選び、ドープシートのアクションエディターで切り替えられます。クリップに合わせて再生範囲を調整してください。
 
 ZIP内のFBXの隣にある.pyをテキストエディターで開き、スクリプト実行を選びます。スクリプトがFBXを読み込み、頂点カラーとマテリアルを接続します。マテリアルプレビューで確認してください。実行するたびに別のオブジェクトが追加されます。スクリプトなしで使う場合はGLBが便利です。
 
@@ -136,7 +156,7 @@ python -m http.server 8080 --bind 127.0.0.1
 | title.js / pet.js / create.js | タイトル、タップや音の演出、新規作成 |
 | locale.js / lang-choice.js / messages*.js / workshop-lang.js | 表示言語と翻訳 |
 | letter-art.js / letter-studio.js | 文字デコと手描き |
-| share.js / share-art.js | 共有操作、カードと動画の描画 |
+| share.js / share-art.js / gif.js / motion.js | 共有操作、カード・動画・GIFの生成、共通の動き |
 | inputs.js / voxels.js | 画像処理、三方向の形状生成、接続補正 |
 | studio.js / renderer.js | 造形候補の比較、減色、彫り込み、WebGL 2とCanvas 2Dの描画 |
 | filaments.js / print-lab.js / print-lab.css | 色別の体積分割、配色・断面プレビュー、多色3MFと色別STL |

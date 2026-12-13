@@ -100,7 +100,7 @@ const Atelier=(()=>{
     stream.push(u32((b<<16)|a));
     return join([new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",join([u32(w),u32(h),new Uint8Array([8,2,0,0,0])])),chunk("IDAT",join(stream)),chunk("IEND",new Uint8Array())]);
   }
-  function glb(m,kind){
+  function glb(m,kind,motion){
     const {indices:q,verts:v,colors,faceNormals,dim,step}=m;
     const [name,,metallicFactor,roughnessFactor]=styles[kind];
     const material={name:'VoxMitsu '+name,pbrMetallicRoughness:{metallicFactor,roughnessFactor}};
@@ -157,6 +157,28 @@ const Atelier=(()=>{
     }
     if(kind===5){material.alphaMode='BLEND';material.doubleSided=true;material.pbrMetallicRoughness.baseColorFactor=[1,1,1,.56]}
     if(kind===6)extension('KHR_materials_iridescence',{iridescenceFactor:1,iridescenceIor:1.5,iridescenceThicknessMaximum:520});
+    const clips=VoxMotion.clips(motion);
+    if(clips.length){
+      const half=dim[2]*step/2000,span=Math.max(...dim)*step/1000;
+      doc.nodes=[{name:'VoxMitsu',children:[1],translation:[0,half,0]},
+        {name:'Artwork',mesh:0,translation:[0,-half,0]}];
+      doc.animations=clips.map(({name,keys})=>{
+        function track(array,type,width,extras={}){
+          const data=new Float32Array(array);
+          return doc.accessors.push({bufferView:view(data),componentType:5126,type,count:data.length/width,...extras})-1;
+        }
+        const input=track(keys.map(k=>k[0]),'SCALAR',1,{min:[0],max:[keys[keys.length-1][0]]});
+        const samplers=[],channels=[];
+        function channel(path,output){
+          channels.push({sampler:samplers.length,target:{node:0,path}});
+          samplers.push({input,output,interpolation:'LINEAR'});
+        }
+        channel('rotation',track(keys.flatMap(k=>k.slice(1,5)),'VEC4',4));
+        channel('translation',track(keys.flatMap(k=>[0,half+k[5]*span,0]),'VEC3',3));
+        channel('scale',track(keys.flatMap(k=>[k[6],k[6],k[6]]),'VEC3',3));
+        return {name,samplers,channels};
+      });
+    }
     doc.buffers.push({byteLength:length});
     const header=utf(JSON.stringify(doc)),padded=(header.length+3)&~3;
     const bytes=new Uint8Array(28+padded+length),dv=new DataView(bytes.buffer);
@@ -170,7 +192,7 @@ const Atelier=(()=>{
     if(job.format==='inspect')return geometry(job,true);
     if(job.packed.length>1200000)throw Error('面が多すぎます。解像度を下げてください。');
     const m=geometry(job),kind=job.kind||0;
-    if(job.format==='glb')return glb(m,kind);
+    if(job.format==='glb')return glb(m,kind,job.motion);
     if(job.format==='stl')return stl(m);
     if(job.format==='3mf')return threeMF(m);
     if(job.format==='fbx')return fbx(m);
@@ -180,7 +202,7 @@ const Atelier=(()=>{
   return {styles,geometry,glb,run};
 })();
 if(typeof importScripts==='function'&&typeof document==='undefined'){
-  importScripts('./mesh.js','./kit.js');
+  importScripts('./mesh.js','./motion.js','./kit.js');
   self.onmessage=async({data})=>{
     try{self.postMessage({value:await Atelier.run(data)})}
     catch(e){self.postMessage({error:e.message})}

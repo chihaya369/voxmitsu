@@ -22,6 +22,10 @@ Tap the sculpture to hear the cat respond. Press and gently move your finger to 
 
 ## Share your artwork
 
+Choose **Share → GIF**, pick a motion and size, then choose **Make GIF (6 s)**. Preview the loop and save the file to attach to a post. Compact reduces the file size. GIF encoding runs locally without a screen recorder.
+
+The creation kit and GLB exports can include all five motions, one motion or no animation. The kit defaults to all five, GLB to static. In Unity place the generated `_Animated.prefab` and set the Animator integer `Motion` to 1 (Views), 2 (Spin), 3 (Float), 4 (Sway) or 5 (Jump). In Blender select the `_Motion` parent and switch actions in the Action Editor. Standalone FBX and print exports stay static.
+
 These cards show the sculpture at an angle and the three views underneath.
 
 | Kitten · 猫 · CAT | Dream · Sky · Star |

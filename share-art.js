@@ -3,10 +3,8 @@
 const ShareArt=(()=>{
   const pi=Math.PI,angles=[[0,0],[pi/2,0],[0,pi/2]];
   function camera(seconds){
-    const segment=Math.min(2,Math.floor(seconds*3/8)),p=seconds*3/8-segment;
-    const f=Math.max(0,Math.min(1,(p-.35)/.65)),u=f*f*(3-2*f);
-    const [a,b]=angles[segment],[x,y]=angles[(segment+1)%3],arc=Math.sin(pi*u);
-    return [a+(x-a)*u+(segment===2 ? .68*arc:0),b+(y-b)*u+(segment===0 ? .32*arc:0),f===0?segment:-1];
+    const [a,b,,,active]=VoxMotion.pose(0,seconds/8);
+    return [a,b,active];
   }
   function painter(){
     let surface=canvas(2),renderer=null;
@@ -75,9 +73,9 @@ const ShareArt=(()=>{
     g.fillStyle=color;g.textAlign='left';g.textBaseline='middle';g.font='800 32px system-ui, sans-serif';g.fillText('VoxMitsu',51,19);
     g.restore();
   }
-  function compose(target,paint,{format,portrait,light,brand,angle},labels){
-    const movie=format===2,card=format===0;
-    const h=portrait?1920:1080,edge=movie?720:1440;
+  function compose(target,paint,{format,portrait,light,brand,angle,motion=0,compact=false},labels){
+    const movie=format===2||format===3,card=format===0;
+    const h=portrait?1920:1080,edge=format===3?(compact?252:378):movie?720:1440;
     target.width=edge;target.height=edge*h/1080;
     const base=canvas(edge);base.height=target.height;
     const g=base.getContext('2d'),live=target.getContext('2d');
@@ -109,8 +107,11 @@ const ShareArt=(()=>{
       live.drawImage(base,0,0);
       if(!movie)return;
       live.scale(scale,scale);
-      const [a,b,active]=camera(t);
-      paint.view(live,540,center,portrait?1030:827,a,b);
+      const [a,b,rise,size,active]=VoxMotion.pose(motion,t/8);
+      const lift=motion===2||motion===4;
+      const span=portrait?1030:lift?755:motion?906:827;
+      paint.view(live,540,center+((lift?.14:motion?.04:0)-rise)*span,span*size,a,b);
+      if(motion)return;
       const y=portrait?1540:988;
       live.textBaseline='middle';live.textAlign='center';live.font='700 34px system-ui, sans-serif';
       labels.forEach((label,i)=>{

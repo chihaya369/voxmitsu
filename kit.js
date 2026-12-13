@@ -1,9 +1,141 @@
 // Self-contained templates are strings. The browser never runs Unity or Blender scripts.
 const kitCode={
-  "editor": "// VoxMitsu Studio. Editor-only, scoped to this export. Existing materials and prefabs are kept.\nusing UnityEngine;\nusing UnityEditor;\nusing System.IO;\n\ninternal sealed class VM_TOKEN : AssetPostprocessor\n{\n    const string Key = \"VoxMitsu_TOKEN\";\n    const string Menu = \"Tools/VoxMitsu/Create TOKEN\";\n    static bool queued;\n\n    [InitializeOnLoadMethod]\n    static void Load() { Queue(); }\n\n    static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] from)\n    {\n        foreach (string path in imported)\n            if (path.EndsWith(\"/\" + Key + \".fbx\") || path.EndsWith(\"/\" + Key + \".shader\"))\n            { Queue(); break; }\n    }\n\n    static void Queue()\n    {\n        if (queued) return;\n        queued = true;\n        EditorApplication.delayCall += Run;\n    }\n\n    [MenuItem(Menu)]\n    static void Run()\n    {\n        queued = false;\n        foreach (string guid in AssetDatabase.FindAssets(Key + \" t:Model\", new[] { \"Assets\" }))\n        {\n            string path = AssetDatabase.GUIDToAssetPath(guid);\n            if (Path.GetFileName(path) != Key + \".fbx\") continue;\n            string prefix = path.Substring(0, path.Length - 4);\n            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(prefix + \".shader\");\n            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(path);\n            if (!shader || !source || !File.Exists(Path.GetDirectoryName(path) + \"/Editor/VM_TOKEN.cs\")) continue;\n            if (ShaderUtil.ShaderHasError(shader)) { Debug.LogError(\"VoxMitsu: check the Built-in shader import.\"); continue; }\n            var root = source.GetComponentInChildren<MeshFilter>(true);\n            if (!root || !root.sharedMesh || !root.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color))\n            { Debug.LogWarning(\"VoxMitsu: mesh has no vertex colors. Check model import settings.\"); continue; }\n            string matPath = prefix + \".mat\";\n            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);\n            if (!mat && !File.Exists(matPath))\n            {\n                mat = new Material(shader);\n                mat.name = Key;\n                mat.enableInstancing = true;\n                AssetDatabase.CreateAsset(mat, matPath);\n            }\n            if (!mat || File.Exists(prefix + \".prefab\")) continue;\n            var instance = (GameObject)PrefabUtility.InstantiatePrefab(source);\n            try\n            {\n                instance.name = Key;\n                foreach (var r in instance.GetComponentsInChildren<MeshRenderer>(true))\n                    r.sharedMaterial = mat;\n                // A variant keeps the link to the FBX and requires no runtime component.\n                var prefab = PrefabUtility.SaveAsPrefabAsset(instance, prefix + \".prefab\");\n                if (prefab) Debug.Log(\"VoxMitsu prefab ready: \" + prefix + \".prefab\", prefab);\n            }\n            finally { Object.DestroyImmediate(instance); }\n        }\n    }\n}",
+  "editor": "// VoxMitsu Studio. Editor-only, scoped to this export. Existing materials and prefabs are kept.\nusing UnityEngine;\nusing UnityEditor;\nusing System.IO;\n\ninternal sealed class VM_TOKEN : AssetPostprocessor\n{\n    const string Key = \"VoxMitsu_TOKEN\";\n    const string Menu = \"Tools/VoxMitsu/Create TOKEN\";\n    static bool queued;\n\n    [InitializeOnLoadMethod]\n    static void Load() { Queue(); }\n\n    static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] from)\n    {\n        foreach (string path in imported)\n            if (path.EndsWith(\"/\" + Key + \".fbx\") || path.EndsWith(\"/\" + Key + \".shader\"))\n            { Queue(); break; }\n    }\n\n    static void Queue()\n    {\n        if (queued) return;\n        queued = true;\n        EditorApplication.delayCall += Run;\n    }\n\n    [MenuItem(Menu)]\n    static void Run()\n    {\n        queued = false;\n        foreach (string guid in AssetDatabase.FindAssets(Key + \" t:Model\", new[] { \"Assets\" }))\n        {\n            string path = AssetDatabase.GUIDToAssetPath(guid);\n            if (Path.GetFileName(path) != Key + \".fbx\") continue;\n            string prefix = path.Substring(0, path.Length - 4);\n            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(prefix + \".shader\");\n            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(path);\n            if (!shader || !source || !File.Exists(Path.GetDirectoryName(path) + \"/Editor/VM_TOKEN.cs\")) continue;\n            if (ShaderUtil.ShaderHasError(shader)) { Debug.LogError(\"VoxMitsu: check the Built-in shader import.\"); continue; }\n            var root = source.GetComponentInChildren<MeshFilter>(true);\n            if (!root || !root.sharedMesh || !root.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color))\n            { Debug.LogWarning(\"VoxMitsu: mesh has no vertex colors. Check model import settings.\"); continue; }\n            string matPath = prefix + \".mat\";\n            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);\n            if (!mat && !File.Exists(matPath))\n            {\n                mat = new Material(shader);\n                mat.name = Key;\n                mat.enableInstancing = true;\n                AssetDatabase.CreateAsset(mat, matPath);\n            }\n            if (!mat) continue;\n            if (File.Exists(prefix + \".prefab\"))\n            {\n                // EXISTING_MOTION\n                continue;\n            }\n            var instance = (GameObject)PrefabUtility.InstantiatePrefab(source);\n            try\n            {\n                instance.name = Key;\n                foreach (var r in instance.GetComponentsInChildren<MeshRenderer>(true))\n                    r.sharedMaterial = mat;\n                // A variant keeps the link to the FBX and requires no runtime component.\n                var prefab = PrefabUtility.SaveAsPrefabAsset(instance, prefix + \".prefab\");\n                // NEW_MOTION\n                if (prefab) Debug.Log(\"VoxMitsu prefab ready: \" + prefix + \".prefab\", prefab);\n            }\n            finally { Object.DestroyImmediate(instance); }\n        }\n    }\n    // MOTION_BUILDER\n}",
   "shader": "// Built-in RP, single pass stereo and GPU instancing.\nShader \"VoxMitsu/TOKEN/PRESET\" {\n Properties {\n   _Tint (\"Tint\", Color) = (1,1,1,1)\n   _Light (\"Scene light\", Range(0,1)) = 0.48\n   _Intensity (\"Brightness\", Range(0,4)) = 1\n   [Toggle] _SRGB (\"Convert sRGB vertex data in Linear projects\", Float) = 1\n }\n SubShader {\n   Tags { \"RenderType\"=\"RENDERTYPE\" \"Queue\"=\"QUEUE\" }\n   Pass {\n     Tags { \"LightMode\"=\"ForwardBase\" }\n     CULLMODE\n     BLENDMODE\n     CGPROGRAM\n     #pragma target 3.0\n     #pragma vertex vert\n     #pragma fragment frag\n     #pragma multi_compile_instancing\n     #include \"UnityCG.cginc\"\n     #include \"Lighting.cginc\"\n     #define VM_STYLE STYLENUM\n     struct appdata {\n       float4 pos:POSITION;\n       float3 normal:NORMAL;\n       float4 color:COLOR;\n       UNITY_VERTEX_INPUT_INSTANCE_ID\n     };\n     struct VertexOut {\n       float4 pos:SV_POSITION;\n       float3 posWS:TEXCOORD0;\n       float3 normalWS:TEXCOORD1;\n       half3 color:TEXCOORD2;\n       UNITY_VERTEX_OUTPUT_STEREO\n     };\n     half4 _Tint;\n     half _Light, _Intensity, _SRGB;\n     VertexOut vert(appdata v) {\n       VertexOut o;\n       UNITY_SETUP_INSTANCE_ID(v);\n       UNITY_INITIALIZE_OUTPUT(VertexOut,o);\n       UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);\n       o.pos=UnityObjectToClipPos(v.pos);\n       o.posWS=mul(unity_ObjectToWorld,v.pos).xyz;\n       o.normalWS=UnityObjectToWorldNormal(v.normal);\n       o.color=v.color.rgb;\n       #ifndef UNITY_COLORSPACE_GAMMA\n       if (_SRGB>.5) o.color=GammaToLinearSpace(o.color);\n       #endif\n       return o;\n     }\n     half4 frag(VertexOut i):SV_Target {\n       UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);\n       float3 N=normalize(i.normalWS);\n       float3 V=normalize(UnityWorldSpaceViewDir(i.posWS));\n       float3 L=normalize(UnityWorldSpaceLightDir(i.posWS)+float3(.0001,.0001,.0001));\n       half rim=pow(1-saturate(abs(dot(N,V))),2.5);\n       half3 albedo=i.color*_Tint.rgb;\n       half3 direct=max(0,ShadeSH9(float4(N,1)))+_LightColor0.rgb*saturate(dot(N,L));\n       half3 col=albedo*lerp(half3(1,1,1),direct,_Light);\n       half sheen=pow(saturate(dot(reflect(-V,N),L)),32);\n       half alpha=1;\n       #if VM_STYLE==1\n          col+=.42*sheen+.1*rim;\n       #elif VM_STYLE==2\n          half3 R=reflect(-V,N);\n          half3 env=DecodeHDR(UNITY_SAMPLE_TEXCUBE(unity_SpecCube0,R),unity_SpecCube0_HDR);\n          col=col*.46+albedo*(env+.9*sheen+.32*rim);\n       #elif VM_STYLE==3\n          col=lerp(col,half3(1,1,1),.07)+.22*sheen+.12*rim;\n       #elif VM_STYLE==4\n          col=albedo*2.6+rim*.15;\n       #elif VM_STYLE==5\n          col=col+.35*rim+.3*sheen;\n          alpha=.52+.32*rim;\n       #elif VM_STYLE==6\n          half3 bands=.5+.5*cos(6.283185*(rim+i.posWS.y*4+_Time.y*.18+float3(0,.33,.67)));\n          col+=bands*(.22+.48*rim);\n       #endif\n       return half4(col*_Intensity,alpha);\n     }\n     ENDCG\n   }\n }\n FallBack Off\n}",
   "blender": "# Blender 4.x/5.x. Open in the Text Editor, Run Script.\nfrom pathlib import Path\nimport bpy\n\nkey = 'VoxMitsu_TOKEN'\nstyle = STYLENUM\npaths = []\nif '__file__' in globals():\n    paths.append(Path(__file__).resolve().parent)\nfor text in bpy.data.texts:\n    if text.filepath and Path(text.filepath).name == key + '.py':\n        paths.append(Path(bpy.path.abspath(text.filepath)).resolve().parent)\nfbx_path = next((d / (key+'.fbx') for d in paths if (d / (key+'.fbx')).is_file()), None)\nif not fbx_path:\n    raise RuntimeError('Open the Python file next to its matching VoxMitsu FBX.')\nbefore = {o.as_pointer() for o in bpy.data.objects}\nbpy.ops.import_scene.fbx(filepath=str(fbx_path), colors_type='SRGB', use_image_search=False, use_anim=False)\nobjects = [o for o in bpy.data.objects if o.as_pointer() not in before and o.type == 'MESH']\nif not objects:\n    raise RuntimeError('No mesh imported')\nmat = bpy.data.materials.new(key + '_PRESET')\nmat.use_nodes = True\nnodes, links = mat.node_tree.nodes, mat.node_tree.links\nsurface = next(node for node in nodes if node.type == 'BSDF_PRINCIPLED')\nattr = nodes.new('ShaderNodeVertexColor')\nattr.location = (-420,240)\nattr.layer_name = objects[0].data.color_attributes[0].name\nlinks.new(attr.outputs['Color'], surface.inputs['Base Color'])\nsurface.inputs['Roughness'].default_value = ROUGH\nsurface.inputs['Metallic'].default_value = METAL\nif style == 3:\n    surface.inputs['Coat Weight'].default_value = .65\nif style == 4:\n    links.new(attr.outputs['Color'], surface.inputs['Emission Color'])\n    surface.inputs['Emission Strength'].default_value = 1.6\nif style == 5:\n    surface.inputs['Alpha'].default_value = .56\n    if hasattr(mat, 'surface_render_method'):\n        mat.surface_render_method = 'DITHERED'\n    elif hasattr(mat, 'blend_method'):\n        mat.blend_method = 'BLEND'\nif style == 6 and 'Iridescence Weight' in surface.inputs:\n    surface.inputs['Iridescence Weight'].default_value = 1.0\nelif style == 6:\n    fresnel = nodes.new('ShaderNodeLayerWeight')\n    ramp = nodes.new('ShaderNodeValToRGB')\n    mix = nodes.new('ShaderNodeMixRGB')\n    fresnel.location, ramp.location, mix.location = (-860,-120), (-650,-100), (-220,160)\n    ramp.color_ramp.elements[0].color = (.05,.8,1.,1.)\n    ramp.color_ramp.elements.new(.45).color = (.82,.09,1.,1.)\n    ramp.color_ramp.elements[1].color = (.82,.09,1.,1.)\n    ramp.color_ramp.elements[-1].color = (1.,.45,.08,1.)\n    links.new(fresnel.outputs['Facing'],ramp.inputs['Fac'])\n    mix.blend_type = 'ADD'\n    mix.inputs[0].default_value = .23\n    links.new(attr.outputs['Color'],mix.inputs[1])\n    links.new(ramp.outputs['Color'],mix.inputs[2])\n    links.new(mix.outputs[0],surface.inputs['Base Color'])\nfor obj in objects:\n    obj.name = key\n    obj.data.materials.clear()\n    obj.data.materials.append(mat)\nprint('VoxMitsu ready:', key, len(objects), attr.layer_name)\n"
 };
+const unityAnimation=`
+    static void Animated(string prefix, GameObject prefab)
+    {
+        string animated = prefix + "_Animated.prefab";
+        if (!prefab || File.Exists(animated)) return;
+        var holder = new GameObject(Key + "_Animated");
+        try
+        {
+            var pivot = new GameObject("Pivot").transform;
+            pivot.SetParent(holder.transform, false);
+            var art = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            art.transform.SetParent(pivot, false);
+            var renderers = art.GetComponentsInChildren<MeshRenderer>(true);
+            if (renderers.Length == 0) return;
+            Bounds bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            float span = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+            Vector3 center = bounds.center;
+            pivot.localPosition = center;
+            art.transform.localPosition -= center;
+            string path = prefix + ".controller";
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path);
+            if (!File.Exists(path))
+            {
+                controller = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+                controller.AddParameter(new UnityEngine.AnimatorControllerParameter {
+                    name = "Motion", type = AnimatorControllerParameterType.Int, defaultInt = FIRST_ID
+                });
+                var machine = controller.layers[0].stateMachine;
+                UNITY_CLIPS
+                EditorUtility.SetDirty(controller);
+                AssetDatabase.SaveAssets();
+            }
+            if (!controller) return;
+            var animator = holder.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            PrefabUtility.SaveAsPrefabAsset(holder, animated);
+        }
+        finally { Object.DestroyImmediate(holder); }
+    }
+
+    static void AddClip(UnityEditor.Animations.AnimatorStateMachine machine, string prefix,
+        Vector3 center, float span, int id, string name, float[] samples)
+    {
+        string path = prefix + "_" + name + ".anim";
+        var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if (!File.Exists(path))
+        {
+            clip = new AnimationClip { name = name, frameRate = 20f };
+            string[] props = { "localRotation.x", "localRotation.y", "localRotation.z", "localRotation.w",
+                               "localPosition.y", "localScale.x", "localScale.y", "localScale.z" };
+            for (int channel = 0; channel < props.Length; channel++)
+            {
+                var keys = new Keyframe[samples.Length / 7];
+                for (int j = 0; j < keys.Length; j++)
+                {
+                    int k = j * 7;
+                    float v = samples[k + Mathf.Min(6, channel + 1)];
+                    // Handedness conversion for the imported FBX.
+                    if (channel == 1 || channel == 2) v = -v;
+                    if (channel == 4) v = center.y + span * v;
+                    keys[j] = new Keyframe(samples[k], v);
+                }
+                var curve = new AnimationCurve(keys);
+                for (int k = 0; k < keys.Length; k++)
+                {
+                    AnimationUtility.SetKeyLeftTangentMode(curve, k, AnimationUtility.TangentMode.Linear);
+                    AnimationUtility.SetKeyRightTangentMode(curve, k, AnimationUtility.TangentMode.Linear);
+                }
+                clip.SetCurve("Pivot", typeof(Transform), props[channel], curve);
+            }
+            clip.EnsureQuaternionContinuity();
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            AssetDatabase.CreateAsset(clip, path);
+        }
+        var state = machine.AddState(name, new Vector3(330, 65 * id, 0));
+        state.motion = clip;
+        if (machine.states.Length == 1) machine.defaultState = state;
+        var transition = machine.AddAnyStateTransition(state);
+        transition.hasExitTime = false;
+        transition.hasFixedDuration = true;
+        transition.duration = .16f;
+        transition.canTransitionToSelf = false;
+        transition.AddCondition(UnityEditor.Animations.AnimatorConditionMode.Equals, id, "Motion");
+    }
+`;
+const blenderAnimation=`
+# Put animation on a parent, preserving the source mesh orientation and scale.
+from mathutils import Vector
+bpy.context.view_layer.update()
+corners = [obj.matrix_world @ Vector(p) for obj in objects for p in obj.bound_box]
+lo = Vector(min(v[i] for v in corners) for i in range(3))
+hi = Vector(max(v[i] for v in corners) for i in range(3))
+center = (lo + hi) * .5
+span = max(hi - lo)
+pivot = bpy.data.objects.new(key + "_Motion", None)
+bpy.context.collection.objects.link(pivot)
+pivot.location = center
+pivot.rotation_mode = 'QUATERNION'
+pivot.empty_display_size = span * .1
+bpy.context.view_layer.update()
+for obj in objects:
+    world = obj.matrix_world.copy()
+    obj.parent = pivot
+    obj.matrix_world = world
+scene = bpy.context.scene
+fps = scene.render.fps / scene.render.fps_base
+anim = pivot.animation_data_create()
+first = None
+for name, samples in BLENDER_CLIPS:
+    action = bpy.data.actions.new(key + "_" + name)
+    action.use_fake_user = True
+    anim.action = action
+    for t, x, y, z, w, rise, scale in samples:
+        pivot.rotation_quaternion = (w, x, -z, y)
+        pivot.location = center + Vector((0, 0, rise * span))
+        pivot.scale = (scale,) * 3
+        for channel in ('location', 'rotation_quaternion', 'scale'):
+            pivot.keyframe_insert(data_path=channel, frame=1 + t * fps)
+    if first is None:
+        first = action
+anim.action = first
+if hasattr(anim, 'action_slot') and len(first.slots):
+    anim.action_slot = first.slots[0]
+bpy.context.view_layer.objects.active = pivot
+pivot.select_set(True)
+scene.frame_set(scene.frame_current)
+`;
+
 function createKit(job,m,bytes) {
   const {token,kind}=job;
   if(!/^[A-F0-9]{12}$/.test(token))throw Error('Invalid asset id');
@@ -88,10 +220,33 @@ function createKit(job,m,bytes) {
     '軽量化モデルはリアルタイム表示用です。3Dプリントにはアプリの STL または 3MF を使ってください。',
     'MIT License • https://github.com/chihaya369/voxmitsu'
   ].join('\r\n');
+  const clips=VoxMotion.clips(job.motion);
+  let editor=fill(kitCode.editor),blender=fill(kitCode.blender),guide=readme;
+  if(clips.length){
+    const calls=clips.map(({name,id,keys})=>{
+      const rows=keys.map(row=>row.map(x=>x+'f').join(', ')).join(',\n                    ');
+      return 'AddClip(machine, prefix, center, span, '+(id+1)+', "'+name+'", new float[] {\n                    '+rows+' });';
+    });
+    const add=unityAnimation.replace('FIRST_ID',clips[0].id+1).replace('UNITY_CLIPS',calls.join('\n                '));
+    editor=editor.replace('// EXISTING_MOTION','Animated(prefix, AssetDatabase.LoadAssetAtPath<GameObject>(prefix + ".prefab"));')
+      .replace('// NEW_MOTION','Animated(prefix, prefab);')
+      .replace('    // MOTION_BUILDER',add);
+    blender+=blenderAnimation.replace('BLENDER_CLIPS',JSON.stringify(clips.map(c=>[c.name,c.keys])));
+    report.animations=clips.map(({name,id,keys})=>({name,Motion:id+1,seconds:keys[keys.length-1][0]}));
+    const help={
+      ja:'Unityでは _Animated.prefab を配置し、Animator の整数 Motion で動きを切り替えます。Blenderでは _Motion を選び、アクションエディターで切り替えます。',
+      en:'Place _Animated.prefab in Unity. Set the Animator integer Motion to switch loops. In Blender select _Motion and switch actions in the Action Editor.',
+      'zh-Hans':'在 Unity 放置 _Animated.prefab，用 Animator 的整数 Motion 切换动作。在 Blender 选择 _Motion，在动作编辑器中切换。',
+      'zh-Hant':'在 Unity 放置 _Animated.prefab，用 Animator 的整數 Motion 切換動作。在 Blender 選取 _Motion，在動作編輯器中切換。',
+      ko:'Unity에 _Animated.prefab을 배치하고 Animator의 정수 Motion으로 전환하세요. Blender에서는 _Motion을 선택하고 액션 에디터에서 전환하세요.'
+    };
+    guide+='\r\n\r\n'+(help[job.lang]||help.ja)+'\r\n'+report.animations.map(a=>
+      'Motion = '+a.Motion+'   '+a.name+'   '+a.seconds+'s').join('\r\n');
+  }
   return zip([
     [base+'.fbx',bytes],[base+'.shader',fill(kitCode.shader)],
-    ['Assets/'+key+'/Editor/VM_'+token+'.cs',fill(kitCode.editor)],
-    [base+'.py',fill(kitCode.blender)],['README.txt',readme],
+    ['Assets/'+key+'/Editor/VM_'+token+'.cs',editor],
+    [base+'.py',blender],['README.txt',guide],
     ['model.json',JSON.stringify(report,null,2)],['LICENSE',kitLicense]
   ]).slice(0,undefined,'application/zip');
 }

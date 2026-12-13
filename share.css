@@ -83,3 +83,10 @@ header #shareWork:active {filter:brightness(.92)}
 .largeType .workRow button{flex-basis:7rem}
 .largeType #social{grid-template-columns:minmax(0,1fr)}
 .largeType .socialPreview>*{max-width:19rem}
+#socialTypes button{overflow-wrap:anywhere;white-space:normal;min-height:44px}
+#motionTools select{min-width:0;flex:1 1 7rem;max-width:100%}
+#motionTools #socialMotion{flex-grow:1.6}
+@media(max-width:27rem){
+  #socialTypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.largeType #socialTypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
